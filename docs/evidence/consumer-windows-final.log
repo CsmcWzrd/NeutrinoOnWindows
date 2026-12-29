@@ -1,0 +1,5 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/11de5e294d1e/validation/consumer-windows
+[ 50%] Linking CXX executable consumer.exe
+[100%] Built target consumer

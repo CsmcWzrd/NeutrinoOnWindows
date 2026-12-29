@@ -1,0 +1,5 @@
+clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)
+Target: aarch64-w64-windows-gnu
+Thread model: posix
+InstalledDir: /workspace/scratch/11de5e294d1e/windows-rc23-toolchain/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin
+Configuration file: /workspace/scratch/11de5e294d1e/windows-rc23-toolchain/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin/aarch64-w64-windows-gnu.cfg

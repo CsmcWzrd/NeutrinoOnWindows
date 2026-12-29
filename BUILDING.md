@@ -1,53 +1,68 @@
-# Building Neutrino (Windows 10+)
+# Building Neutrino Windows RC23
 
-Windows desktop editions of Windows 10 and later, including Windows 11; this is
-a Win32 desktop library, not a UWP library. OS edition does not select a different
-API. Windows SDK targeting is WINVER/_WIN32_WINNT=0x0A00. Native validation on each
-Windows edition is still required; no Windows runtime execution was performed here.
+Use Visual Studio 2022 Desktop development with C++, v143, a Windows 10/11 SDK,
+and the ARM64/ARM64EC C++ build-tools component for Snapdragon targets.
+The native solution is msvc/Neutrino.sln. All 41 projects have Debug and Release
+configurations for Win32, x64 and ARM64, including the RC23 showcase and QA.
+Select ARM64 for native Snapdragon X Plus binaries. No ARM32 build is provided.
+Native MSVC builds remain unexecuted in this Linux build environment.
 
-Install Visual Studio 2022 Desktop development with C++, v143 and a Windows 10/11
-SDK. x86 uses the Win32 configuration; x64 and ARM64 configurations are included.
-ARM64 requires its corresponding VS2022 C++ toolchain component.
+## Visual Studio / MSBuild
 
-Open `msvc/Neutrino.sln`, select Debug/Release and Win32/x64/ARM64, then Build Solution.
-Every original demo has its own project and a reference to the static library.
-Outputs: `msvc/bin/<platform>/<configuration>/`; object folders are per project
-and architecture. Individual .vcxproj builds also use project-relative paths.
-
-CMake with VS2022:
+Open the solution and build Release | ARM64. In an appropriate VS developer shell:
 
 ```bat
-cmake -S . -B build-vs2022 -G "Visual Studio 17 2022" -A x64
-cmake --build build-vs2022 --config Release
-cmake --install build-vs2022 --config Release --prefix C:/Neutrino
+msbuild msvc\Neutrino.sln /m /p:Configuration=Release /p:Platform=ARM64
 ```
 
-Use `-A Win32` or `-A ARM64` in a separate build directory for those architectures.
-CMake also supports NMake Makefiles or Ninja from a VS2022 Developer Command Prompt.
+Outputs: msvc/bin/ARM64/Release/. Use x64 or Win32 as the platform for those targets.
+Object paths are isolated by platform, project and configuration.
 
-NMake from the Developer Command Prompt for your target architecture:
+## CMake
+
+Run build-ARM64.cmd or build-x64.cmd. Equivalent ARM64 commands:
 
 ```bat
-nmake /f Makefile.msvc CONFIG=Release
-nmake /f Makefile.msvc CONFIG=Debug
+cmake -S . -B build/ARM64 -G "Visual Studio 17 2022" -A ARM64 -DNEUTRINO_BUILD_TESTS=ON
+cmake --build build/ARM64 --config Release --parallel
+cmake --install build/ARM64 --config Release --prefix install/ARM64
+ctest --test-dir build/ARM64 -C Release --output-on-failure
 ```
 
-Use a separate BUILD_DIR per architecture. `Makefile` and `Makefile.windows`
-are aliases. Output: `build-msvc/<configuration>/`.
+Use a separate build directory for each architecture/generator. Library-only:
+-DNEUTRINO_BUILD_EXAMPLES=OFF. Disable the additive bridge with
+-DNEUTRINO_BUILD_CMOTIVE=OFF. QA requires an interactive Windows desktop.
 
-MinGW-w64 (GNU make running under Windows cmd.exe):
+CMake installs headers, both static libraries, examples, QA executables, assets,
+proprietary notice and imported targets. Consumers use find_package(Neutrino
+CONFIG REQUIRED), then Neutrino::Neutrino or Neutrino::NeutrinoCMotive.
+
+## NMake / MinGW
+
+From a VS developer prompt configured for the target architecture:
 
 ```bat
-mingw32-make -f Makefile.mingw
+nmake /f Makefile.msvc CONFIG=Release BUILD_DIR=build-msvc-ARM64
+nmake /f Makefile.msvc CONFIG=Release BUILD_DIR=build-msvc-ARM64 test-build
 ```
 
-Alternatively use CMake's MinGW Makefiles generator. All build routes compile
-only `src/win32/Neu_Win32.cpp` and `src/Neu_Cards.cpp`; no X11/Unix dependency.
-CMake installs the headers, library, demos, assets, and `NeutrinoConfig.cmake`.
-Downstream CMake: `find_package(Neutrino CONFIG REQUIRED)` then link
-`Neutrino::Neutrino`. Set `-DNEUTRINO_BUILD_EXAMPLES=OFF` for library-only builds.
+The MinGW makefile is intended for mingw32-make under Windows cmd.exe. For
+cross-building on Linux, use CMake and cmake/toolchains/llvm-mingw.cmake (set
+NEUTRINO_LLVM_MINGW_ROOT and NEUTRINO_TARGET_ARCH=aarch64 or x86_64).
+Supplied ARM64 binaries use LLVM-MinGW; supplied x64 binaries use GCC-MinGW.
+C++ static-library ABIs differ from MSVC. Rebuild with MSVC for .lib libraries.
 
-Run demos with this package root as the working directory for the original
-relative asset paths. With installed demos, use the installed share/Neutrino
-folder as working directory. No rendering, event, asset lookup or API changes
-were made by this split.
+Run original demos with the source root as working directory, or installed demos
+with share/Neutrino as working directory, so relative asset paths resolve.
+Binary ZIPs include launchers that set the working directory automatically.
+
+## Portable source checks
+
+```bat
+python tests/test_source_dist.py
+python tools/source_dist.py verify .
+```
+
+The source manifest must be regenerated after editing. The distribution tool also
+supports deterministic tar.gz creation with explicit SOURCE_DATE_EPOCH. The ZIP
+packaging used for delivery is fingerprinted separately in PACKAGE-MANIFEST.json.

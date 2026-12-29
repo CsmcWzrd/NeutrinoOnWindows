@@ -1,0 +1,1 @@
+PASS: 10000 cache hits; 10000 churn keys; 64 resident/65 pinned bound; failure/LRU/clear lifetimes; 256 style keys; created=10005 destroyed=10005

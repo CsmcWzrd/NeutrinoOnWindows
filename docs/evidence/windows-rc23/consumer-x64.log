@@ -1,0 +1,6 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/11de5e294d1e/windows-rc23-consumer-x64/build
+[ 50%] Building CXX object CMakeFiles/installed_consumer.dir/consumer.cpp.obj
+[100%] Linking CXX executable installed_consumer.exe
+[100%] Built target installed_consumer

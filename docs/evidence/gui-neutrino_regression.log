@@ -1,0 +1,9 @@
+cycle 0: paints=24 motions=2048 max_events_between_paints=128
+cycle 1: paints=24 motions=2048 max_events_between_paints=128
+cycle 2: paints=24 motions=2048 max_events_between_paints=128
+cycle 3: paints=24 motions=2048 max_events_between_paints=128
+cycle 4: paints=24 motions=2048 max_events_between_paints=128
+cycle 5: paints=24 motions=2048 max_events_between_paints=128
+cycle 6: paints=24 motions=2048 max_events_between_paints=128
+cycle 7: paints=24 motions=2048 max_events_between_paints=128
+PASS: event fairness, expose coalescing, pure-paint idle, display/font lifetime, reopen, protocol and destroy

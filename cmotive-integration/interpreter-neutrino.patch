@@ -1,0 +1,85 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -463,3 +463,16 @@
+ message(STATUS "Parrot link library: ${PARROT_LIBRARY}")
+ message(STATUS "Parrot runtime: ${PARROT_RUNTIME}")
+ message(STATUS "Using liblzma ABI shim: ${CMOTIVE_LZMA_SHIM}")
++
++# Optional private Neutrino GUI host profile. Full provider qualification is separate.
++set(NEUTRINO_SOURCE_DIR "" CACHE PATH "Independent Neutrino/NeutrinoOnLinux source root")
++if(NEUTRINO_SOURCE_DIR)
++    enable_language(CXX)
++    set(NEUTRINO_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
++    set(NEUTRINO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
++    set(NEUTRINO_BUILD_CMOTIVE ON CACHE BOOL "" FORCE)
++    add_subdirectory("${NEUTRINO_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/neutrino")
++    target_sources(cmotive_core PRIVATE src/neutrino_host.c)
++    target_compile_definitions(cmotive_core PUBLIC CMOTIVE_WITH_NEUTRINO=1)
++    target_link_libraries(cmotive_core PUBLIC NeutrinoCMotive)
++endif()
+--- a/src/host_intrinsics.def
++++ b/src/host_intrinsics.def
+@@ -278,3 +278,41 @@
+ 
+ /* Extended precision inverse hyperbolic tangent; append to preserve existing registry ordering. */
+ CM_HOST_OP("cmotive_sys_ldouble_atanh", "l", 'l')
++
++#ifdef CMOTIVE_WITH_NEUTRINO
++CM_HOST_OP("cmotive_sys_neutrino_open", "", 'h')
++CM_HOST_OP("cmotive_sys_neutrino_close", "h", 'v')
++CM_HOST_OP("cmotive_sys_neutrino_window", "hiis", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_control", "hiiiiiis", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_show", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_run", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_text", "his", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_visible", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_enabled", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_layout", "hiiiii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_checked", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_value", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_get_text", "hi", 's')
++CM_HOST_OP("cmotive_sys_neutrino_pump", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_poll_event", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_event_control", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_event_arg1", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_event_arg2", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_event_dropped", "h", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_append_item", "his", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_get_item", "hii", 's')
++CM_HOST_OP("cmotive_sys_neutrino_selected_index", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_content_size", "hiii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_scroll", "hiii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_get_value", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_get_checked", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_is_visible", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_is_enabled", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_item_count", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_scroll_x", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_scroll_y", "hi", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_range", "hiii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_vertical", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_set_multi_select", "hii", 'i')
++CM_HOST_OP("cmotive_sys_neutrino_selected_count", "hi", 'i')
++#endif
+--- a/src/host_services.c
++++ b/src/host_services.c
+@@ -8,6 +8,9 @@
+ #include "extended80_hex.h"
+ #include <fenv.h>
+ #include "host_extensions.h"
++#ifdef CMOTIVE_WITH_NEUTRINO
++int cm_neutrino_call(cm_host_context *, const char *, cm_host_value *, cm_host_value *, char *, size_t);
++#endif
+ #include <errno.h>
+ #include <float.h>
+ #include <inttypes.h>
+@@ -1302,6 +1305,9 @@
+     if(!validate_values(d,arguments,count,error,error_capacity))return 0;
+     switch(d->result){case 'v':result->kind=CM_HOST_VOID;break;case 'i':result->kind=CM_HOST_INTEGER;break;case 'n':result->kind=CM_HOST_NUMBER;break;case 'l':result->kind=CM_HOST_EXTENDED;break;case 's':result->kind=CM_HOST_STRING;break;case 'h':result->kind=CM_HOST_HANDLE;break;default:return fail(error,error_capacity,"invalid host result signature");}
+     suffix=operation+strlen("cmotive_sys_");errno=0;
++#ifdef CMOTIVE_WITH_NEUTRINO
++    if(!strncmp(suffix,"neutrino_",9))return cm_neutrino_call(context,suffix+9,arguments,result,error,error_capacity);
++#endif
+     if(!strcmp(suffix,"error_last")){result->integer=context->last_error;return 1;}
+     if(!strcmp(suffix,"error_raise")){const char *message=string_arg(&arguments[0]);return fail(error,error_capacity,"%s",*message?message:"managed operation failed");}
+     if(!strcmp(suffix,"clock_monotonic_ns")) {

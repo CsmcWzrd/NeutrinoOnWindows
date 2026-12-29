@@ -1,0 +1,22 @@
+NativeInclude "neutrino_c.h";
+Package NeutrinoRC6;
+I32 main() {
+ session : I64 = neutrino_open();
+ If (session <= 0) { Return 1; }
+ window : I64 = neutrino_window(session,400,300,"RC6 native state");
+ slider : I64 = neutrino_control(session,window,9,10,10,200,30,"");
+ check : I64 = neutrino_control(session,window,5,10,60,200,30,"");
+ list : I64 = neutrino_control(session,window,14,10,110,200,100,"");
+ neutrino_set_range(session,slider,-10,10);neutrino_set_value(session,slider,-7);
+ If (neutrino_get_value(session,slider) != -7) { Return 2; }
+ neutrino_set_checked(session,check,1);
+ If (neutrino_get_checked(session,check) != 1) { Return 3; }
+ neutrino_set_vertical(session,slider,1);
+ neutrino_set_multi_select(session,list,0);
+ neutrino_append_item(session,list,"item");
+ If (neutrino_item_count(session,list) != 1 || neutrino_selected_count(session,list) != 0) { Return 4; }
+ If (neutrino_is_visible(session,list) != 1 || neutrino_is_enabled(session,list) != 1) { Return 5; }
+ neutrino_set_content_size(session,check,600,600);neutrino_set_scroll(session,check,20,30);
+ If (neutrino_scroll_x(session,check) != 20 || neutrino_scroll_y(session,check) != 30) { Return 6; }
+ neutrino_close(session);Return 0;
+}

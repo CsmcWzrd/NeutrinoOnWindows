@@ -1,0 +1,16 @@
+NativeInclude "neutrino_c.h";
+Package NeutrinoDemo;
+I32 main() {
+    session : I64 = neutrino_open();
+    If (session <= 0) { Return 1; }
+    window : I64 = neutrino_window(session, 640, 360, "Neutrino - native CMotive");
+    If (window <= 0) { neutrino_close(session); Return 2; }
+    label : I64 = neutrino_control(session, window, 1, 24, 24, 580, 40, "Native CMotive with Neutrino");
+    button : I64 = neutrino_control(session, window, 2, 24, 88, 240, 44, "Neutrino button");
+    input : I64 = neutrino_control(session, window, 3, 24, 156, 560, 40, "Editable native CMotive GUI");
+    If (label <= 0 || button <= 0 || input <= 0) { neutrino_close(session); Return 3; }
+    neutrino_show(session, window);
+    status : I32 = neutrino_run(session);
+    neutrino_close(session);
+    Return status;
+}

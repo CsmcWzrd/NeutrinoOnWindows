@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
 <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
@@ -166,10 +166,12 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\include/Neutrino/Neutrino.hpp" />
+    <ClInclude Include="..\src\win32\Neu_FontCache.hpp" />
+    <ClInclude Include="..\src\win32\Neu_ResourceCache.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src/win32/Neu_Win32.cpp" />
     <ClCompile Include="..\src\Neu_Cards.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-</Project>
+<ItemGroup><ClInclude Include="..\src\win32\Neu_Coordinate.hpp" /><ClInclude Include="..\src\win32\Neu_FontCache.hpp" /><ClInclude Include="..\src\win32\Neu_ResourceCache.hpp" /></ItemGroup></Project>

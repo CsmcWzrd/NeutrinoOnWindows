@@ -1,0 +1,25 @@
+{
+  "leak_detection": "unavailable: LSan fatal error under execution-host ptrace; separate unsatisfied gate",
+  "memory_and_undefined_behavior": [
+    {
+      "backend": "core",
+      "program": "bridge-test",
+      "exit_code": 0
+    },
+    {
+      "backend": "xft",
+      "program": "neutrino_regression",
+      "exit_code": 0
+    },
+    {
+      "backend": "xft",
+      "program": "bridge-test",
+      "exit_code": 0
+    },
+    {
+      "backend": "core",
+      "program": "neutrino_regression",
+      "exit_code": 0
+    }
+  ]
+}

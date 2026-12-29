@@ -1,0 +1,24 @@
+NativeInclude "neutrino_c.h";
+NativeInclude "stdlib.h";
+Package NeutrinoRC4;
+I32 main() {
+ session : I64 = neutrino_open();
+ If (session <= 0) { Return 1; }
+ window : I64 = neutrino_window(session,600,400,"RC4 native lists");
+ list : I64 = neutrino_control(session,window,14,10,10,280,200,"");
+ combo : I64 = neutrino_control(session,window,15,10,260,220,30,"");
+ label : I64 = neutrino_control(session,window,1,350,10,100,20,"");
+ If (list <= 0 || combo <= 0) { Return 2; }
+ If (neutrino_selected_index(session,list) != -1) { Return 3; }
+ If (neutrino_append_item(session,list,"42") != 0) { Return 4; }
+ If (atoi(neutrino_get_item(session,list,0)) != 42) { Return 5; }
+ neutrino_append_item(session,combo,"first");
+ neutrino_set_content_size(session,label,500,500);
+ neutrino_set_scroll(session,label,20,30);
+ If (neutrino_poll_event(session) != 7) { Return 6; }
+ If (neutrino_event_arg1(session) != 20 || neutrino_event_arg2(session) != 30) { Return 7; }
+ neutrino_show(session,window);
+ If (neutrino_pump(session) != 1) { Return 8; }
+ neutrino_close(session);
+ Return 0;
+}

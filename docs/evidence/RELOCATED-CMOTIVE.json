@@ -1,0 +1,28 @@
+{
+  "smoke": [
+    {
+      "name": "relocated-native",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "relocated-interpreted",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    }
+  ],
+  "pixel_comparisons": [],
+  "xft_benchmark_ms": {}
+}

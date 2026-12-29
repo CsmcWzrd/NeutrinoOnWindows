@@ -1,0 +1,10 @@
+{
+  "source_distribution_cases_passed": 22,
+  "coordinate_policy_cases": 2401,
+  "coordinate_policy_sanitizers": "ASan/UBSan, detect_leaks=0",
+  "resource_cache_fake_resources_created_and_destroyed": 10005,
+  "vs2022_projects_validated": 41,
+  "reference_linux_rc23_source_entries_verified": 257,
+  "public_cpp_header_unchanged": true
+}
+code inputs e58a858005f22f3c0789e46f6725f0fe21cfd756c12524963f95d1fe3f157106

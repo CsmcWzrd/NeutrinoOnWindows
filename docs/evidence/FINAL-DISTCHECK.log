@@ -1,0 +1,486 @@
+make  dist-gzip am__post_remove_distdir='@:'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools'
+make  distdir-am
+make[2]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools'
+if test -d "neutrinoonlinux-0.3.1"; then find "neutrinoonlinux-0.3.1" -type d ! -perm -700 -exec chmod u+rwx {} ';' ; rm -rf "neutrinoonlinux-0.3.1" || { sleep 5 && rm -rf "neutrinoonlinux-0.3.1"; }; else :; fi
+/usr/bin/mkdir -p "neutrinoonlinux-0.3.1"
+test -n "" \
+|| find "neutrinoonlinux-0.3.1" -type d ! -perm -755 \
+	-exec chmod u+rwx,go+rx {} \; -o \
+  ! -type d ! -perm -444 -links 1 -exec chmod a+r {} \; -o \
+  ! -type d ! -perm -400 -exec chmod a+r {} \; -o \
+  ! -type d ! -perm -444 -exec /bin/bash /workspace/scratch/11de5e294d1e/work/NeutrinoOnLinux/build-aux/install-sh -c -m a+r {} {} \; \
+|| chmod -R a+r "neutrinoonlinux-0.3.1"
+make[2]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools'
+tardir=neutrinoonlinux-0.3.1 && ${TAR-tar} chof - "$tardir" | eval GZIP= gzip -9 -c >neutrinoonlinux-0.3.1.tar.gz
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools'
+if test -d "neutrinoonlinux-0.3.1"; then find "neutrinoonlinux-0.3.1" -type d ! -perm -700 -exec chmod u+rwx {} ';' ; rm -rf "neutrinoonlinux-0.3.1" || { sleep 5 && rm -rf "neutrinoonlinux-0.3.1"; }; else :; fi
+case 'neutrinoonlinux-0.3.1.tar.gz' in \
+*.tar.gz*) \
+  eval GZIP= gzip -dc neutrinoonlinux-0.3.1.tar.gz | ${TAR-tar} xf - ;;\
+*.tar.bz2*) \
+  bzip2 -dc neutrinoonlinux-0.3.1.tar.bz2 | ${TAR-tar} xf - ;;\
+*.tar.lz*) \
+  lzip -dc neutrinoonlinux-0.3.1.tar.lz | ${TAR-tar} xf - ;;\
+*.tar.xz*) \
+  xz -dc neutrinoonlinux-0.3.1.tar.xz | ${TAR-tar} xf - ;;\
+*.tar.Z*) \
+  uncompress -c neutrinoonlinux-0.3.1.tar.Z | ${TAR-tar} xf - ;;\
+*.shar.gz*) \
+  eval GZIP= gzip -dc neutrinoonlinux-0.3.1.shar.gz | unshar ;;\
+*.zip*) \
+  unzip neutrinoonlinux-0.3.1.zip ;;\
+*.tar.zst*) \
+  zstd -dc neutrinoonlinux-0.3.1.tar.zst | ${TAR-tar} xf - ;;\
+esac
+chmod -R a-w neutrinoonlinux-0.3.1
+chmod u+w neutrinoonlinux-0.3.1
+mkdir neutrinoonlinux-0.3.1/_build neutrinoonlinux-0.3.1/_build/sub neutrinoonlinux-0.3.1/_inst
+chmod a-w neutrinoonlinux-0.3.1
+test -d neutrinoonlinux-0.3.1/_build || exit 0; \
+dc_install_base=`CDPATH="${ZSH_VERSION+.}:" && cd neutrinoonlinux-0.3.1/_inst && pwd | sed -e 's,^[^:\\/]:[\\/],/,'` \
+  && dc_destdir="${TMPDIR-/tmp}/am-dc-$$/" \
+  && am__cwd=`pwd` \
+  && CDPATH="${ZSH_VERSION+.}:" && cd neutrinoonlinux-0.3.1/_build/sub \
+  && ../../configure \
+     \
+    CPPFLAGS=-I/workspace/scratch/11de5e294d1e/.deps/root/usr/include LDFLAGS=-L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu \
+    --srcdir=../.. --prefix="$dc_install_base" \
+  && make  \
+  && make  dvi \
+  && make  check \
+  && make  install \
+  && make  installcheck \
+  && make  uninstall \
+  && make  distuninstallcheck_dir="$dc_install_base" \
+        distuninstallcheck \
+  && chmod -R a-w "$dc_install_base" \
+  && ({ \
+       (cd ../.. && umask 077 && mkdir "$dc_destdir") \
+       && make  DESTDIR="$dc_destdir" install \
+       && make  DESTDIR="$dc_destdir" uninstall \
+       && make  DESTDIR="$dc_destdir" \
+            distuninstallcheck_dir="$dc_destdir" distuninstallcheck; \
+      } || { rm -rf "$dc_destdir"; exit 1; }) \
+  && rm -rf "$dc_destdir" \
+  && make  dist \
+  && rm -rf neutrinoonlinux-0.3.1.tar.gz \
+  && make  distcleancheck \
+  && cd "$am__cwd" \
+  || exit 1
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether sleep supports fractional seconds... yes
+checking filesystem timestamp resolution... 0.01
+checking whether build environment is sane... yes
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... no
+checking for mawk... mawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking xargs -n works... yes
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+checking for g++... g++
+checking whether the C++ compiler works... yes
+checking for C++ compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... none needed
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of g++... gcc3
+checking for gcc... gcc
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking whether gcc understands -c and -o together... yes
+checking dependency style of gcc... gcc3
+checking for ar... ar
+checking the archiver (ar) interface... ar
+checking for ranlib... ranlib
+checking how to run the C++ preprocessor... g++ -E
+checking for X... libraries , headers 
+checking for gethostbyname... yes
+checking for connect... yes
+checking for remove... yes
+checking for shmat... yes
+checking for IceConnectionNumber in -lICE... no
+checking for library containing dlopen... none required
+checking for pkg-config... /workspace/scratch/11de5e294d1e/.deps/root/usr/bin/pkg-config
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: executing depfiles commands
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+depbase=`echo examples/demo.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/demo.o -MD -MP -MF $depbase.Tpo -c -o examples/demo.o ../../examples/demo.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_all_controls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_all_controls.o -MD -MP -MF $depbase.Tpo -c -o examples/test_all_controls.o ../../examples/test_all_controls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_windows.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_windows.o -MD -MP -MF $depbase.Tpo -c -o examples/test_windows.o ../../examples/test_windows.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_typed_views.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_typed_views.o -MD -MP -MF $depbase.Tpo -c -o examples/test_typed_views.o ../../examples/test_typed_views.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_smooth_graphics.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_smooth_graphics.o -MD -MP -MF $depbase.Tpo -c -o examples/test_smooth_graphics.o ../../examples/test_smooth_graphics.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_treeview_collapse.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_treeview_collapse.o -MD -MP -MF $depbase.Tpo -c -o examples/test_treeview_collapse.o ../../examples/test_treeview_collapse.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/test_heavy_data.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/test_heavy_data.o -MD -MP -MF $depbase.Tpo -c -o examples/test_heavy_data.o ../../examples/test_heavy_data.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_01_buttons_icons.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_01_buttons_icons.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_01_buttons_icons.o ../../examples/neutrino_test_01_buttons_icons.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_02_text_inputs.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_02_text_inputs.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_02_text_inputs.o ../../examples/neutrino_test_02_text_inputs.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_03_lists_combo_autoscroll.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_03_lists_combo_autoscroll.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_03_lists_combo_autoscroll.o ../../examples/neutrino_test_03_lists_combo_autoscroll.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_04_listview_typed_data.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_04_listview_typed_data.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_04_listview_typed_data.o ../../examples/neutrino_test_04_listview_typed_data.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_05_treeview_collapse.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_05_treeview_collapse.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_05_treeview_collapse.o ../../examples/neutrino_test_05_treeview_collapse.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_06_placement_layout_scaling.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_06_placement_layout_scaling.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_06_placement_layout_scaling.o ../../examples/neutrino_test_06_placement_layout_scaling.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_07_popup_menu_categories.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_07_popup_menu_categories.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_07_popup_menu_categories.o ../../examples/neutrino_test_07_popup_menu_categories.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_08_richtext_code.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_08_richtext_code.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_08_richtext_code.o ../../examples/neutrino_test_08_richtext_code.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_09_readonly_richtext_icons.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_09_readonly_richtext_icons.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_09_readonly_richtext_icons.o ../../examples/neutrino_test_09_readonly_richtext_icons.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_10_images_progress_labels.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_10_images_progress_labels.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_10_images_progress_labels.o ../../examples/neutrino_test_10_images_progress_labels.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_11_rendering_buffering.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_11_rendering_buffering.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_11_rendering_buffering.o ../../examples/neutrino_test_11_rendering_buffering.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_12_scroll_windows_heavy_data.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_12_scroll_windows_heavy_data.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_12_scroll_windows_heavy_data.o ../../examples/neutrino_test_12_scroll_windows_heavy_data.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_13_swing_swt_controls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_13_swing_swt_controls.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_13_swing_swt_controls.o ../../examples/neutrino_test_13_swing_swt_controls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_14_label_offsets_themes.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_14_label_offsets_themes.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_14_label_offsets_themes.o ../../examples/neutrino_test_14_label_offsets_themes.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_15_selection_controls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_15_selection_controls.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_15_selection_controls.o ../../examples/neutrino_test_15_selection_controls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_16_value_controls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_16_value_controls.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_16_value_controls.o ../../examples/neutrino_test_16_value_controls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_17_tabs_toolbar_splitter.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_17_tabs_toolbar_splitter.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_17_tabs_toolbar_splitter.o ../../examples/neutrino_test_17_tabs_toolbar_splitter.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_18_stage2_scroll_controls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_18_stage2_scroll_controls.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_18_stage2_scroll_controls.o ../../examples/neutrino_test_18_stage2_scroll_controls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_19_material_beauty.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_19_material_beauty.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_19_material_beauty.o ../../examples/neutrino_test_19_material_beauty.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_20_full_richtext_control.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_20_full_richtext_control.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_20_full_richtext_control.o ../../examples/neutrino_test_20_full_richtext_control.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_21_full_richtext_code_control.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_21_full_richtext_code_control.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_21_full_richtext_code_control.o ../../examples/neutrino_test_21_full_richtext_code_control.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo examples/neutrino_test_22_cards.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT examples/neutrino_test_22_cards.o -MD -MP -MF $depbase.Tpo -c -o examples/neutrino_test_22_cards.o ../../examples/neutrino_test_22_cards.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo bindings/neutrino_c.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT bindings/neutrino_c.o -MD -MP -MF $depbase.Tpo -c -o bindings/neutrino_c.o ../../bindings/neutrino_c.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_AdditionalControls.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_AdditionalControls.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_AdditionalControls.o ../../src/Neu_AdditionalControls.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Application.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Application.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Application.o ../../src/Neu_Application.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Button.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Button.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Button.o ../../src/Neu_Button.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Cards.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Cards.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Cards.o ../../src/Neu_Cards.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ComboBox.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ComboBox.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ComboBox.o ../../src/Neu_ComboBox.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Control.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Control.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Control.o ../../src/Neu_Control.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Graphics.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Graphics.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Graphics.o ../../src/Neu_Graphics.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_IconBmp.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_IconBmp.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_IconBmp.o ../../src/Neu_IconBmp.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ImageView.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ImageView.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ImageView.o ../../src/Neu_ImageView.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Label.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Label.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Label.o ../../src/Neu_Label.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ListView.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ListView.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ListView.o ../../src/Neu_ListView.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Listbox.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Listbox.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Listbox.o ../../src/Neu_Listbox.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Multilinetextbox.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Multilinetextbox.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Multilinetextbox.o ../../src/Neu_Multilinetextbox.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Passwordbox.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Passwordbox.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Passwordbox.o ../../src/Neu_Passwordbox.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Placement.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Placement.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Placement.o ../../src/Neu_Placement.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_PopWindowMenu.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_PopWindowMenu.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_PopWindowMenu.o ../../src/Neu_PopWindowMenu.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ProgressSquare.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ProgressSquare.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ProgressSquare.o ../../src/Neu_ProgressSquare.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ReadOnlyRichText.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ReadOnlyRichText.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ReadOnlyRichText.o ../../src/Neu_ReadOnlyRichText.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_RichTextCode.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_RichTextCode.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_RichTextCode.o ../../src/Neu_RichTextCode.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ScrollBar.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ScrollBar.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ScrollBar.o ../../src/Neu_ScrollBar.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_ScrollWindow.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_ScrollWindow.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_ScrollWindow.o ../../src/Neu_ScrollWindow.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Textbox.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Textbox.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Textbox.o ../../src/Neu_Textbox.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Theme.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Theme.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Theme.o ../../src/Neu_Theme.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_TreeView.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_TreeView.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_TreeView.o ../../src/Neu_TreeView.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_TypeInterpreter.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_TypeInterpreter.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_TypeInterpreter.o ../../src/Neu_TypeInterpreter.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+depbase=`echo src/Neu_Window.o | sed 's|[^/]*$|.deps/&|;s|\.o$||'`;\
+g++ -DPACKAGE_NAME=\"NeutrinoOnLinux\" -DPACKAGE_TARNAME=\"neutrinoonlinux\" -DPACKAGE_VERSION=\"0.3.1\" -DPACKAGE_STRING=\"NeutrinoOnLinux\ 0.3.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"neutrinoonlinux\" -DVERSION=\"0.3.1\" -I. -I../..  -I../../include -DNEUTRINO_USE_XFT -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/freetype2 -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include/libpng16  -I/workspace/scratch/11de5e294d1e/.deps/root/usr/include   -g -O2 -std=c++17 -MT src/Neu_Window.o -MD -MP -MF $depbase.Tpo -c -o src/Neu_Window.o ../../src/Neu_Window.cpp &&\
+mv -f $depbase.Tpo $depbase.Po
+rm -f libNeutrinoCMotive.a
+ar cr libNeutrinoCMotive.a bindings/neutrino_c.o 
+ranlib libNeutrinoCMotive.a
+rm -f libNeutrino.a
+ar cr libNeutrino.a src/Neu_AdditionalControls.o src/Neu_Application.o src/Neu_Button.o src/Neu_Cards.o src/Neu_ComboBox.o src/Neu_Control.o src/Neu_Graphics.o src/Neu_IconBmp.o src/Neu_ImageView.o src/Neu_Label.o src/Neu_ListView.o src/Neu_Listbox.o src/Neu_Multilinetextbox.o src/Neu_Passwordbox.o src/Neu_Placement.o src/Neu_PopWindowMenu.o src/Neu_ProgressSquare.o src/Neu_ReadOnlyRichText.o src/Neu_RichTextCode.o src/Neu_ScrollBar.o src/Neu_ScrollWindow.o src/Neu_Textbox.o src/Neu_Theme.o src/Neu_TreeView.o src/Neu_TypeInterpreter.o src/Neu_Window.o 
+ranlib libNeutrino.a
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_demo examples/demo.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_all_controls examples/test_all_controls.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_typed_views examples/test_typed_views.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_windows examples/test_windows.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_smooth_graphics examples/test_smooth_graphics.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_treeview_collapse examples/test_treeview_collapse.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_heavy_data examples/test_heavy_data.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_01_buttons_icons examples/neutrino_test_01_buttons_icons.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_02_text_inputs examples/neutrino_test_02_text_inputs.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_03_lists_combo_autoscroll examples/neutrino_test_03_lists_combo_autoscroll.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_04_listview_typed_data examples/neutrino_test_04_listview_typed_data.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_05_treeview_collapse examples/neutrino_test_05_treeview_collapse.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_06_placement_layout_scaling examples/neutrino_test_06_placement_layout_scaling.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_07_popup_menu_categories examples/neutrino_test_07_popup_menu_categories.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_08_richtext_code examples/neutrino_test_08_richtext_code.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_09_readonly_richtext_icons examples/neutrino_test_09_readonly_richtext_icons.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_10_images_progress_labels examples/neutrino_test_10_images_progress_labels.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_11_rendering_buffering examples/neutrino_test_11_rendering_buffering.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_12_scroll_windows_heavy_data examples/neutrino_test_12_scroll_windows_heavy_data.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_14_label_offsets_themes examples/neutrino_test_14_label_offsets_themes.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_13_swing_swt_controls examples/neutrino_test_13_swing_swt_controls.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_15_selection_controls examples/neutrino_test_15_selection_controls.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_16_value_controls examples/neutrino_test_16_value_controls.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_17_tabs_toolbar_splitter examples/neutrino_test_17_tabs_toolbar_splitter.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_18_stage2_scroll_controls examples/neutrino_test_18_stage2_scroll_controls.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_19_material_beauty examples/neutrino_test_19_material_beauty.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_20_full_richtext_control examples/neutrino_test_20_full_richtext_control.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_21_full_richtext_code_control examples/neutrino_test_21_full_richtext_code_control.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+g++  -g -O2 -std=c++17  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -o neutrino_test_22_cards examples/neutrino_test_22_cards.o libNeutrino.a -lX11  -L/workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu -lXft  
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Nothing to be done for 'dvi'.
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Nothing to be done for 'check'.
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[2]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive'
+ /usr/bin/install -c -m 644  libNeutrino.a libNeutrinoCMotive.a '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin'
+ /usr/bin/install -c -m 644 ../../include/Neutrino/Neutrino.hpp '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino'
+  /usr/bin/install -c neutrino_demo neutrino_test_all_controls neutrino_test_windows neutrino_test_typed_views neutrino_test_smooth_graphics neutrino_test_treeview_collapse neutrino_test_heavy_data neutrino_test_01_buttons_icons neutrino_test_02_text_inputs neutrino_test_03_lists_combo_autoscroll neutrino_test_04_listview_typed_data neutrino_test_05_treeview_collapse neutrino_test_06_placement_layout_scaling neutrino_test_07_popup_menu_categories neutrino_test_08_richtext_code neutrino_test_09_readonly_richtext_icons neutrino_test_10_images_progress_labels neutrino_test_11_rendering_buffering neutrino_test_12_scroll_windows_heavy_data neutrino_test_13_swing_swt_controls neutrino_test_14_label_offsets_themes neutrino_test_15_selection_controls neutrino_test_16_value_controls neutrino_test_17_tabs_toolbar_splitter neutrino_test_18_stage2_scroll_controls neutrino_test_19_material_beauty neutrino_test_20_full_richtext_control neutrino_test_21_full_richtext_code_control neutrino_test_22_cards '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/themes'
+ /usr/bin/install -c -m 644  ../../assets/themes/amber.theme ../../assets/themes/candy.theme ../../assets/themes/classic_motif.theme ../../assets/themes/corporate_blue.theme ../../assets/themes/dark.theme ../../assets/themes/dracula.theme ../../assets/themes/forest.theme ../../assets/themes/gruvbox_dark.theme ../../assets/themes/gruvbox_light.theme ../../assets/themes/high_contrast_dark.theme ../../assets/themes/high_contrast_light.theme ../../assets/themes/kde_breeze.theme ../../assets/themes/light.theme ../../assets/themes/mac_aqua.theme ../../assets/themes/material-dark.theme ../../assets/themes/material_dark.theme ../../assets/themes/material_light.theme ../../assets/themes/nord.theme ../../assets/themes/ocean.theme ../../assets/themes/rose.theme ../../assets/themes/slate.theme ../../assets/themes/solarized_dark.theme ../../assets/themes/solarized_light.theme ../../assets/themes/terminal_green.theme ../../assets/themes/ubuntu_aubergine.theme ../../assets/themes/win10.theme ../../assets/themes/win11.theme ../../assets/themes/win95.theme ../../assets/themes/winxp.theme '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/themes'
+ /usr/bin/mkdir -p '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/icons'
+ /usr/bin/install -c -m 644  ../../assets/icons/button_icon.bmp ../../assets/icons/menu_icon.bmp ../../assets/icons/sample_icon.bmp ../../assets/icons/save_icon.bmp '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/icons'
+ /usr/bin/install -c -m 644 ../../bindings/neutrino_c.h ../../bindings/NeutrinoNative.HMOT '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive'
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && ranlib libNeutrino.a )
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && ranlib libNeutrinoCMotive.a )
+make[2]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Nothing to be done for 'installcheck'.
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin' && rm -f neutrino_demo neutrino_test_all_controls neutrino_test_windows neutrino_test_typed_views neutrino_test_smooth_graphics neutrino_test_treeview_collapse neutrino_test_heavy_data neutrino_test_01_buttons_icons neutrino_test_02_text_inputs neutrino_test_03_lists_combo_autoscroll neutrino_test_04_listview_typed_data neutrino_test_05_treeview_collapse neutrino_test_06_placement_layout_scaling neutrino_test_07_popup_menu_categories neutrino_test_08_richtext_code neutrino_test_09_readonly_richtext_icons neutrino_test_10_images_progress_labels neutrino_test_11_rendering_buffering neutrino_test_12_scroll_windows_heavy_data neutrino_test_13_swing_swt_controls neutrino_test_14_label_offsets_themes neutrino_test_15_selection_controls neutrino_test_16_value_controls neutrino_test_17_tabs_toolbar_splitter neutrino_test_18_stage2_scroll_controls neutrino_test_19_material_beauty neutrino_test_20_full_richtext_control neutrino_test_21_full_richtext_code_control neutrino_test_22_cards )
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive' && rm -f neutrino_c.h NeutrinoNative.HMOT )
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && rm -f libNeutrino.a libNeutrinoCMotive.a )
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino' && rm -f Neutrino.hpp )
+ ( cd '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux' && rm -f assets/icons/button_icon.bmp assets/icons/menu_icon.bmp assets/icons/sample_icon.bmp assets/icons/save_icon.bmp assets/themes/amber.theme assets/themes/candy.theme assets/themes/classic_motif.theme assets/themes/corporate_blue.theme assets/themes/dark.theme assets/themes/dracula.theme assets/themes/forest.theme assets/themes/gruvbox_dark.theme assets/themes/gruvbox_light.theme assets/themes/high_contrast_dark.theme assets/themes/high_contrast_light.theme assets/themes/kde_breeze.theme assets/themes/light.theme assets/themes/mac_aqua.theme assets/themes/material-dark.theme assets/themes/material_dark.theme assets/themes/material_light.theme assets/themes/nord.theme assets/themes/ocean.theme assets/themes/rose.theme assets/themes/slate.theme assets/themes/solarized_dark.theme assets/themes/solarized_light.theme assets/themes/terminal_green.theme assets/themes/ubuntu_aubergine.theme assets/themes/win10.theme assets/themes/win11.theme assets/themes/win95.theme assets/themes/winxp.theme )
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[2]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino'
+ /usr/bin/install -c -m 644  libNeutrino.a libNeutrinoCMotive.a '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib'
+ /usr/bin/install -c -m 644 ../../include/Neutrino/Neutrino.hpp '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino'
+ /usr/bin/install -c -m 644 ../../bindings/neutrino_c.h ../../bindings/NeutrinoNative.HMOT '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive'
+  /usr/bin/install -c neutrino_demo neutrino_test_all_controls neutrino_test_windows neutrino_test_typed_views neutrino_test_smooth_graphics neutrino_test_treeview_collapse neutrino_test_heavy_data neutrino_test_01_buttons_icons neutrino_test_02_text_inputs neutrino_test_03_lists_combo_autoscroll neutrino_test_04_listview_typed_data neutrino_test_05_treeview_collapse neutrino_test_06_placement_layout_scaling neutrino_test_07_popup_menu_categories neutrino_test_08_richtext_code neutrino_test_09_readonly_richtext_icons neutrino_test_10_images_progress_labels neutrino_test_11_rendering_buffering neutrino_test_12_scroll_windows_heavy_data neutrino_test_13_swing_swt_controls neutrino_test_14_label_offsets_themes neutrino_test_15_selection_controls neutrino_test_16_value_controls neutrino_test_17_tabs_toolbar_splitter neutrino_test_18_stage2_scroll_controls neutrino_test_19_material_beauty neutrino_test_20_full_richtext_control neutrino_test_21_full_richtext_code_control neutrino_test_22_cards '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux'
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/themes'
+ /usr/bin/install -c -m 644  ../../assets/themes/amber.theme ../../assets/themes/candy.theme ../../assets/themes/classic_motif.theme ../../assets/themes/corporate_blue.theme ../../assets/themes/dark.theme ../../assets/themes/dracula.theme ../../assets/themes/forest.theme ../../assets/themes/gruvbox_dark.theme ../../assets/themes/gruvbox_light.theme ../../assets/themes/high_contrast_dark.theme ../../assets/themes/high_contrast_light.theme ../../assets/themes/kde_breeze.theme ../../assets/themes/light.theme ../../assets/themes/mac_aqua.theme ../../assets/themes/material-dark.theme ../../assets/themes/material_dark.theme ../../assets/themes/material_light.theme ../../assets/themes/nord.theme ../../assets/themes/ocean.theme ../../assets/themes/rose.theme ../../assets/themes/slate.theme ../../assets/themes/solarized_dark.theme ../../assets/themes/solarized_light.theme ../../assets/themes/terminal_green.theme ../../assets/themes/ubuntu_aubergine.theme ../../assets/themes/win10.theme ../../assets/themes/win11.theme ../../assets/themes/win95.theme ../../assets/themes/winxp.theme '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/themes'
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && ranlib libNeutrino.a )
+ /usr/bin/mkdir -p '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/icons'
+ /usr/bin/install -c -m 644  ../../assets/icons/button_icon.bmp ../../assets/icons/menu_icon.bmp ../../assets/icons/sample_icon.bmp ../../assets/icons/save_icon.bmp '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux/assets/icons'
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && ranlib libNeutrinoCMotive.a )
+make[2]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/bin' && rm -f neutrino_demo neutrino_test_all_controls neutrino_test_windows neutrino_test_typed_views neutrino_test_smooth_graphics neutrino_test_treeview_collapse neutrino_test_heavy_data neutrino_test_01_buttons_icons neutrino_test_02_text_inputs neutrino_test_03_lists_combo_autoscroll neutrino_test_04_listview_typed_data neutrino_test_05_treeview_collapse neutrino_test_06_placement_layout_scaling neutrino_test_07_popup_menu_categories neutrino_test_08_richtext_code neutrino_test_09_readonly_richtext_icons neutrino_test_10_images_progress_labels neutrino_test_11_rendering_buffering neutrino_test_12_scroll_windows_heavy_data neutrino_test_13_swing_swt_controls neutrino_test_14_label_offsets_themes neutrino_test_15_selection_controls neutrino_test_16_value_controls neutrino_test_17_tabs_toolbar_splitter neutrino_test_18_stage2_scroll_controls neutrino_test_19_material_beauty neutrino_test_20_full_richtext_control neutrino_test_21_full_richtext_code_control neutrino_test_22_cards )
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/NeutrinoCMotive' && rm -f neutrino_c.h NeutrinoNative.HMOT )
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/lib' && rm -f libNeutrino.a libNeutrinoCMotive.a )
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/include/Neutrino' && rm -f Neutrino.hpp )
+ ( cd '/tmp/am-dc-225//workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_inst/share/NeutrinoOnLinux' && rm -f assets/icons/button_icon.bmp assets/icons/menu_icon.bmp assets/icons/sample_icon.bmp assets/icons/save_icon.bmp assets/themes/amber.theme assets/themes/candy.theme assets/themes/classic_motif.theme assets/themes/corporate_blue.theme assets/themes/dark.theme assets/themes/dracula.theme assets/themes/forest.theme assets/themes/gruvbox_dark.theme assets/themes/gruvbox_light.theme assets/themes/high_contrast_dark.theme assets/themes/high_contrast_light.theme assets/themes/kde_breeze.theme assets/themes/light.theme assets/themes/mac_aqua.theme assets/themes/material-dark.theme assets/themes/material_dark.theme assets/themes/material_light.theme assets/themes/nord.theme assets/themes/ocean.theme assets/themes/rose.theme assets/themes/slate.theme assets/themes/solarized_dark.theme assets/themes/solarized_light.theme assets/themes/terminal_green.theme assets/themes/ubuntu_aubergine.theme assets/themes/win10.theme assets/themes/win11.theme assets/themes/win95.theme assets/themes/winxp.theme )
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make  dist-gzip am__post_remove_distdir='@:'
+make[2]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make  distdir-am
+make[3]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+if test -d "neutrinoonlinux-0.3.1"; then find "neutrinoonlinux-0.3.1" -type d ! -perm -700 -exec chmod u+rwx {} ';' ; rm -rf "neutrinoonlinux-0.3.1" || { sleep 5 && rm -rf "neutrinoonlinux-0.3.1"; }; else :; fi
+/usr/bin/mkdir -p "neutrinoonlinux-0.3.1"
+test -n "" \
+|| find "neutrinoonlinux-0.3.1" -type d ! -perm -755 \
+	-exec chmod u+rwx,go+rx {} \; -o \
+  ! -type d ! -perm -444 -links 1 -exec chmod a+r {} \; -o \
+  ! -type d ! -perm -400 -exec chmod a+r {} \; -o \
+  ! -type d ! -perm -444 -exec /bin/bash /workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/build-aux/install-sh -c -m a+r {} {} \; \
+|| chmod -R a+r "neutrinoonlinux-0.3.1"
+make[3]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+tardir=neutrinoonlinux-0.3.1 && ${TAR-tar} chof - "$tardir" | eval GZIP= gzip -9 -c >neutrinoonlinux-0.3.1.tar.gz
+make[2]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+if test -d "neutrinoonlinux-0.3.1"; then find "neutrinoonlinux-0.3.1" -type d ! -perm -700 -exec chmod u+rwx {} ';' ; rm -rf "neutrinoonlinux-0.3.1" || { sleep 5 && rm -rf "neutrinoonlinux-0.3.1"; }; else :; fi
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+make[1]: Entering directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+rm -f  neutrino_demo neutrino_test_all_controls neutrino_test_windows neutrino_test_typed_views neutrino_test_smooth_graphics neutrino_test_treeview_collapse neutrino_test_heavy_data neutrino_test_01_buttons_icons neutrino_test_02_text_inputs neutrino_test_03_lists_combo_autoscroll neutrino_test_04_listview_typed_data neutrino_test_05_treeview_collapse neutrino_test_06_placement_layout_scaling neutrino_test_07_popup_menu_categories neutrino_test_08_richtext_code neutrino_test_09_readonly_richtext_icons neutrino_test_10_images_progress_labels neutrino_test_11_rendering_buffering neutrino_test_12_scroll_windows_heavy_data neutrino_test_13_swing_swt_controls neutrino_test_14_label_offsets_themes neutrino_test_15_selection_controls neutrino_test_16_value_controls neutrino_test_17_tabs_toolbar_splitter neutrino_test_18_stage2_scroll_controls neutrino_test_19_material_beauty neutrino_test_20_full_richtext_control neutrino_test_21_full_richtext_code_control neutrino_test_22_cards
+rm -f  libNeutrino.a libNeutrinoCMotive.a
+rm -f *.o
+rm -f *.tab.c
+rm -f  
+rm -f bindings/*.o
+rm -f TAGS ID GTAGS GRTAGS GSYMS GPATH tags
+test . = "../.." || rm -f  
+rm -f cscope.out cscope.in.out cscope.po.out cscope.files
+rm -f examples/*.o
+rm -f  bindings/.deps/.dirstamp
+rm -f  bindings/.dirstamp
+rm -f  examples/.deps/.dirstamp
+rm -f src/*.o
+rm -f  examples/.dirstamp
+rm -f  src/.deps/.dirstamp
+rm -f  src/.dirstamp
+rm -f config.status config.cache config.log configure.lineno config.status.lineno
+rm -f bindings/.deps/neutrino_c.Po
+rm -f examples/.deps/demo.Po
+rm -f examples/.deps/neutrino_test_01_buttons_icons.Po
+rm -f examples/.deps/neutrino_test_02_text_inputs.Po
+rm -f examples/.deps/neutrino_test_03_lists_combo_autoscroll.Po
+rm -f examples/.deps/neutrino_test_04_listview_typed_data.Po
+rm -f examples/.deps/neutrino_test_05_treeview_collapse.Po
+rm -f examples/.deps/neutrino_test_06_placement_layout_scaling.Po
+rm -f examples/.deps/neutrino_test_07_popup_menu_categories.Po
+rm -f examples/.deps/neutrino_test_08_richtext_code.Po
+rm -f examples/.deps/neutrino_test_09_readonly_richtext_icons.Po
+rm -f examples/.deps/neutrino_test_10_images_progress_labels.Po
+rm -f examples/.deps/neutrino_test_11_rendering_buffering.Po
+rm -f examples/.deps/neutrino_test_12_scroll_windows_heavy_data.Po
+rm -f examples/.deps/neutrino_test_13_swing_swt_controls.Po
+rm -f examples/.deps/neutrino_test_14_label_offsets_themes.Po
+rm -f examples/.deps/neutrino_test_15_selection_controls.Po
+rm -f examples/.deps/neutrino_test_16_value_controls.Po
+rm -f examples/.deps/neutrino_test_17_tabs_toolbar_splitter.Po
+rm -f examples/.deps/neutrino_test_18_stage2_scroll_controls.Po
+rm -f examples/.deps/neutrino_test_19_material_beauty.Po
+rm -f examples/.deps/neutrino_test_20_full_richtext_control.Po
+rm -f examples/.deps/neutrino_test_21_full_richtext_code_control.Po
+rm -f examples/.deps/neutrino_test_22_cards.Po
+rm -f examples/.deps/test_all_controls.Po
+rm -f examples/.deps/test_heavy_data.Po
+rm -f examples/.deps/test_smooth_graphics.Po
+rm -f examples/.deps/test_treeview_collapse.Po
+rm -f examples/.deps/test_typed_views.Po
+rm -f examples/.deps/test_windows.Po
+rm -f src/.deps/Neu_AdditionalControls.Po
+rm -f src/.deps/Neu_Application.Po
+rm -f src/.deps/Neu_Button.Po
+rm -f src/.deps/Neu_Cards.Po
+rm -f src/.deps/Neu_ComboBox.Po
+rm -f src/.deps/Neu_Control.Po
+rm -f src/.deps/Neu_Graphics.Po
+rm -f src/.deps/Neu_IconBmp.Po
+rm -f src/.deps/Neu_ImageView.Po
+rm -f src/.deps/Neu_Label.Po
+rm -f src/.deps/Neu_ListView.Po
+rm -f src/.deps/Neu_Listbox.Po
+rm -f src/.deps/Neu_Multilinetextbox.Po
+rm -f src/.deps/Neu_Passwordbox.Po
+rm -f src/.deps/Neu_Placement.Po
+rm -f src/.deps/Neu_PopWindowMenu.Po
+rm -f src/.deps/Neu_ProgressSquare.Po
+rm -f src/.deps/Neu_ReadOnlyRichText.Po
+rm -f src/.deps/Neu_RichTextCode.Po
+rm -f src/.deps/Neu_ScrollBar.Po
+rm -f src/.deps/Neu_ScrollWindow.Po
+rm -f src/.deps/Neu_Textbox.Po
+rm -f src/.deps/Neu_Theme.Po
+rm -f src/.deps/Neu_TreeView.Po
+rm -f src/.deps/Neu_TypeInterpreter.Po
+rm -f src/.deps/Neu_Window.Po
+rm -f Makefile
+make[1]: Leaving directory '/workspace/scratch/11de5e294d1e/validation/linux-autotools/neutrinoonlinux-0.3.1/_build/sub'
+if test -d "neutrinoonlinux-0.3.1"; then find "neutrinoonlinux-0.3.1" -type d ! -perm -700 -exec chmod u+rwx {} ';' ; rm -rf "neutrinoonlinux-0.3.1" || { sleep 5 && rm -rf "neutrinoonlinux-0.3.1"; }; else :; fi
+=======================================================
+neutrinoonlinux-0.3.1 archives ready for distribution: 
+neutrinoonlinux-0.3.1.tar.gz
+=======================================================

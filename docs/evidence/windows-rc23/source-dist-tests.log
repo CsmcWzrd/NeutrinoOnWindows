@@ -1,0 +1,27 @@
+test_archive_symlink (__main__.SourceDistTest.test_archive_symlink) ... ok
+test_binary_payload_rejected (__main__.SourceDistTest.test_binary_payload_rejected) ... ok
+test_changed_file (__main__.SourceDistTest.test_changed_file) ... ok
+test_duplicate_archive_member (__main__.SourceDistTest.test_duplicate_archive_member) ... ok
+test_duplicate_manifest_entry_rejected (__main__.SourceDistTest.test_duplicate_manifest_entry_rejected) ... ok
+test_duplicate_manifest_field_rejected (__main__.SourceDistTest.test_duplicate_manifest_field_rejected) ... ok
+test_epoch_limits (__main__.SourceDistTest.test_epoch_limits) ... ok
+test_epoch_required_by_cli (__main__.SourceDistTest.test_epoch_required_by_cli) ... ok
+test_explicit_directories_after_children_allowed (__main__.SourceDistTest.test_explicit_directories_after_children_allowed) ... ok
+test_extra_file (__main__.SourceDistTest.test_extra_file) ... ok
+test_file_conflicts_with_implicit_directory (__main__.SourceDistTest.test_file_conflicts_with_implicit_directory) ... ok
+test_file_parent_after_child_rejected (__main__.SourceDistTest.test_file_parent_after_child_rejected) ... ok
+test_file_parent_before_child_rejected (__main__.SourceDistTest.test_file_parent_before_child_rejected) ... ok
+test_manifest_requires_object (__main__.SourceDistTest.test_manifest_requires_object) ... ok
+test_missing_file (__main__.SourceDistTest.test_missing_file) ... ok
+test_output_inside_root_rejected (__main__.SourceDistTest.test_output_inside_root_rejected) ... ok
+test_reproducible_across_paths_and_mtimes (__main__.SourceDistTest.test_reproducible_across_paths_and_mtimes) ... ok
+test_round_trip_and_modes (__main__.SourceDistTest.test_round_trip_and_modes) ... ok
+test_symlink_input_rejected (__main__.SourceDistTest.test_symlink_input_rejected) ... ok
+test_traversal_archive_member (__main__.SourceDistTest.test_traversal_archive_member) ... ok
+test_tree_duplicate_manifest_field_rejected (__main__.SourceDistTest.test_tree_duplicate_manifest_field_rejected) ... ok
+test_unsafe_names (__main__.SourceDistTest.test_unsafe_names) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.137s
+
+OK

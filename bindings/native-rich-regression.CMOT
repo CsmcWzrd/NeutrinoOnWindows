@@ -1,0 +1,11 @@
+NativeInclude "neutrino_c.h";
+Package NeutrinoRC17;
+I32 main() {
+ s : I64 = neutrino_open(); w : I64 = neutrino_window(s,500,400,"native rich editor");
+ c : I64 = neutrino_control(s,w,17,10,10,460,300,"seed");
+ If (c <= 0) { Return 1; }
+ If (neutrino_set_text(s,c,"changed") != 0) { Return 2; }
+ If (neutrino_set_checked(s,c,1) >= 0) { Return 3; }
+ If (neutrino_control(s,c,2,0,0,10,10,"") >= 0) { Return 4; }
+ neutrino_close(s); Return 0;
+}

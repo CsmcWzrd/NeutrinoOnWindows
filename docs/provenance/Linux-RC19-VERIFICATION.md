@@ -1,0 +1,3 @@
+# RC19 qualification scope
+
+RC19 integrates the exact RC18 multiline/RichTextCode key callback correction and adds permanent native navigation/editor-stress regressions plus live EXZ navigation fixtures. Linux CMotive coverage remains partial35 operations/17 constructors. Windows stays independent7/6 cross-only. Public C++ API/themes/notices preserved. Native compilation lowers through C; private GUI/core provider parity remains incomplete. ASan/UBSan leak detection remains disabled; strict leaks/races/long-duration and native other-platform gates remain open. Exact results and limitations are in the RC19 saved evidence.

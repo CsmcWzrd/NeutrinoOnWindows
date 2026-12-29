@@ -1,0 +1,14 @@
+#####CMotive
+Package Neutrino;
+I32 main() {
+    session : Void* = Neu_Open();
+    window : I64 = Neu_Window(session,640,360,"Neutrino - interpreted CMotive");
+    label : I64 = Neu_Control(session,window,1,24,24,580,40,"Interpreted CMotive with Neutrino");
+    button : I64 = Neu_Control(session,window,2,24,88,240,44,"Neutrino button");
+    input : I64 = Neu_Control(session,window,3,24,156,560,40,"Editable interpreted CMotive GUI");
+    Neu_Show(session,window);
+    Neu_Run(session);
+    Neu_Close(session);
+    Return 0;
+}
+#####CMotive-End

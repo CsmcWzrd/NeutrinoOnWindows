@@ -1,0 +1,48 @@
+NativeInclude "neutrino_c.h";
+Package NeutrinoRC3;
+I32 main() {
+ session : I64 = neutrino_open();
+ If (session <= 0) { Return 1; }
+ window : I64 = neutrino_window(session,500,450,"RC3 native regression");
+ c1 : I64 = neutrino_control(session,window,1,10,38,220,24,"42");
+ If (c1 <= 0) { Return 11; }
+ c2 : I64 = neutrino_control(session,window,2,10,66,220,24,"42");
+ If (c2 <= 0) { Return 12; }
+ c3 : I64 = neutrino_control(session,window,3,10,94,220,24,"42");
+ If (c3 <= 0) { Return 13; }
+ c4 : I64 = neutrino_control(session,window,4,10,122,220,24,"42");
+ If (c4 <= 0) { Return 14; }
+ c5 : I64 = neutrino_control(session,window,5,10,150,220,24,"42");
+ If (c5 <= 0) { Return 15; }
+ c6 : I64 = neutrino_control(session,window,6,10,178,220,24,"42");
+ If (c6 <= 0) { Return 16; }
+ c7 : I64 = neutrino_control(session,window,7,10,206,220,24,"42");
+ If (c7 <= 0) { Return 17; }
+ c8 : I64 = neutrino_control(session,window,8,10,234,220,24,"42");
+ If (c8 <= 0) { Return 18; }
+ c9 : I64 = neutrino_control(session,window,9,10,262,220,24,"42");
+ If (c9 <= 0) { Return 19; }
+ c10 : I64 = neutrino_control(session,window,10,10,290,220,24,"42");
+ If (c10 <= 0) { Return 20; }
+ c11 : I64 = neutrino_control(session,window,11,10,318,220,24,"42");
+ If (c11 <= 0) { Return 21; }
+ c12 : I64 = neutrino_control(session,window,12,10,346,220,24,"42");
+ If (c12 <= 0) { Return 22; }
+ c13 : I64 = neutrino_control(session,window,13,10,374,220,24,"42");
+ If (c13 <= 0) { Return 23; }
+ neutrino_set_visible(session,c1,0);
+ neutrino_set_visible(session,c1,1);
+ neutrino_set_enabled(session,c2,0);
+ neutrino_set_enabled(session,c2,1);
+ neutrino_set_layout(session,c1,12,12,200,24);
+ neutrino_set_checked(session,c5,1);
+ neutrino_set_value(session,c9,75);
+ neutrino_set_text(session,c3,"changed");
+ If (neutrino_poll_event(session) != 4) { Return 39; }
+ If (neutrino_event_control(session) != c3) { Return 40; }
+ If (neutrino_poll_event(session) != 0) { Return 41; }
+ neutrino_show(session,window);
+ If (neutrino_pump(session) != 1) { Return 42; }
+ neutrino_close(session);
+ Return 0;
+}

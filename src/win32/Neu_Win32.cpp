@@ -3,6 +3,8 @@
 #endif
 #include "Neutrino/Neutrino.hpp"
 #include <windowsx.h>
+#include "Neu_FontCache.hpp"
+#include "Neu_Coordinate.hpp"
 #include <commctrl.h>
 #include <algorithm>
 #include <cmath>
@@ -10,9 +12,20 @@
 #include <sstream>
 #include <cctype>
 #include <iterator>
+#include <limits>
+#include <map>
 
 namespace neutrino {
 
+using detail::boundedCoordinate;
+static bool inputEligible(const Neu_Control& c) {
+    return c.focused() && c.enabled() && c.visible();
+}
+static bool editEligible(const Neu_Control& c) {
+    if (!inputEligible(c)) return false;
+    const auto* rich = dynamic_cast<const Neu_RichTextCode*>(&c);
+    return !rich || !rich->readOnly();
+}
 static Neu_SmoothGraphicsOptions g_options{};
 static Neu_Theme g_currentDrawingTheme{};
 static const wchar_t* kNeuWindowClass = L"Neutrino_Neu_Window";
@@ -205,24 +218,6 @@ static HFONT uiFont()
     return g_uiFont;
 }
 
-static HFONT createTextFont(bool bold, bool italic, bool underline, bool strikeOut, bool monospace, int headingLevel)
-{
-    const int height = headingLevel > 0 ? -(34 - headingLevel * 2) : -16;
-    return CreateFontW(height,
-                       0,
-                       0,
-                       0,
-                       bold ? FW_BOLD : FW_NORMAL,
-                       italic ? TRUE : FALSE,
-                       underline ? TRUE : FALSE,
-                       strikeOut ? TRUE : FALSE,
-                       DEFAULT_CHARSET,
-                       OUT_OUTLINE_PRECIS,
-                       CLIP_DEFAULT_PRECIS,
-                       CLEARTYPE_QUALITY,
-                       (monospace ? FIXED_PITCH : VARIABLE_PITCH) | FF_DONTCARE,
-                       monospace ? L"Consolas" : L"Segoe UI");
-}
 
 
 static int textWidthWin32(HDC hdc,
@@ -237,15 +232,11 @@ static int textWidthWin32(HDC hdc,
         return static_cast<int>(text.size()) * fallbackAdvance;
     }
 
-    HFONT font = createTextFont(bold, italic, false, false, monospace, headingLevel);
-    HGDIOBJ oldFont = SelectObject(hdc, font ? font : uiFont());
+    auto font = detail::acquireTextFont(bold, italic, false, false, monospace, headingLevel);
+    detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
     std::wstring wide = toWide(text);
     SIZE size{};
     GetTextExtentPoint32W(hdc, wide.c_str(), static_cast<int>(wide.size()), &size);
-    SelectObject(hdc, oldFont);
-    if (font) {
-        DeleteObject(font);
-    }
     return size.cx < 0 ? 0 : static_cast<int>(size.cx);
 }
 
@@ -348,16 +339,12 @@ static int byteOffsetFromXWin32(HDC hdc, const std::string& text, size_t start, 
         const std::string prefix = text.substr(start, i - start);
         int width = static_cast<int>(prefix.size()) * (monospace ? 8 : 7);
         if (hdc) {
-            HFONT font = createTextFont(false, false, false, false, monospace, 0);
-            HGDIOBJ oldFont = SelectObject(hdc, font ? font : uiFont());
+            auto font = detail::acquireTextFont(false, false, false, false, monospace, 0);
+            detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
             std::wstring wide = toWide(prefix);
             SIZE sz{};
             GetTextExtentPoint32W(hdc, wide.c_str(), static_cast<int>(wide.size()), &sz);
             width = sz.cx;
-            SelectObject(hdc, oldFont);
-            if (font) {
-                DeleteObject(font);
-            }
         }
         if (width <= x) {
             cursor = i;
@@ -583,13 +570,11 @@ static int styledRunWidthWin32(HDC hdc, const StyledRunWin32& run, const std::st
         if (run.style.bold) ++base;
         return static_cast<int>(text.size()) * base;
     }
-    HFONT font = createTextFont(run.style.bold, run.style.italic, run.style.underline, run.style.strikethrough || run.style.doubleStrikethrough, run.style.monospace, run.style.headingLevel);
-    HGDIOBJ old = SelectObject(hdc, font ? font : uiFont());
+    auto font = detail::acquireTextFont(run.style.bold, run.style.italic, run.style.underline, run.style.strikethrough || run.style.doubleStrikethrough, run.style.monospace, run.style.headingLevel);
+    detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
     std::wstring wide = toWide(text);
     SIZE sz{};
     GetTextExtentPoint32W(hdc, wide.c_str(), static_cast<int>(wide.size()), &sz);
-    SelectObject(hdc, old);
-    if (font) DeleteObject(font);
     return sz.cx;
 }
 
@@ -633,14 +618,10 @@ static int uiFontPixelHeightWin32(HDC hdc, bool bold = false, bool italic = fals
     if (!hdc) {
         return headingLevel > 0 ? lineHeightForHeadingWin32(headingLevel) : 18;
     }
-    HFONT font = createTextFont(bold, italic, false, false, monospace, headingLevel);
-    HGDIOBJ old = SelectObject(hdc, font ? font : uiFont());
+    auto font = detail::acquireTextFont(bold, italic, false, false, monospace, headingLevel);
+    detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
     TEXTMETRICW tm{};
     GetTextMetricsW(hdc, &tm);
-    SelectObject(hdc, old);
-    if (font) {
-        DeleteObject(font);
-    }
     return std::max(1, static_cast<int>(tm.tmHeight));
 }
 
@@ -1023,6 +1004,11 @@ static LRESULT CALLBACK Neu_WindowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
         return 0;
     }
 
+    case WM_CANCELMODE:
+    case WM_CAPTURECHANGED:
+    case WM_KILLFOCUS:
+    case WM_SHOWWINDOW:
+    case WM_DESTROY:
     case WM_MOUSEMOVE:
     case WM_LBUTTONDOWN:
     case WM_LBUTTONUP:
@@ -1031,8 +1017,6 @@ static LRESULT CALLBACK Neu_WindowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
     case WM_MOUSELEAVE:
     case WM_MOUSEWHEEL:
     case WM_MOUSEHWHEEL:
-    case WM_CAPTURECHANGED:
-    case WM_CANCELMODE:
     case WM_TIMER:
     case WM_SIZE:
     case WM_CLOSE: {
@@ -1044,15 +1028,6 @@ static LRESULT CALLBACK Neu_WindowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
         win->handleXEvent(ev);
         return 0;
     }
-
-    case WM_SYSKEYDOWN:
-        if (win->themeCyclingShortcutsEnabled() && (wp == VK_LEFT || wp == VK_RIGHT) &&
-            (GetKeyState(VK_CONTROL) & 0x8000) && (GetKeyState(VK_MENU) & 0x8000)) {
-            XEvent ev{}; ev.message = msg; ev.wParam = wp; ev.lParam = lp;
-            win->handleXEvent(ev);
-            return 0;
-        }
-        return DefWindowProcW(hwnd, msg, wp, lp);
 
     case WM_NCDESTROY:
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
@@ -1072,11 +1047,12 @@ Neu_Application::Neu_Application()
 
 Neu_Application::~Neu_Application()
 {
+    detail::textFontCache().clear();
     if (g_uiFont) {
         DeleteObject(g_uiFont);
         g_uiFont = nullptr;
     }
-    current_ = nullptr;
+    if (current_ == this) current_ = nullptr;
 }
 
 bool Neu_Application::open()
@@ -1118,7 +1094,7 @@ void Neu_Application::run()
 {
     running_ = true;
     MSG msg{};
-    while (running_ && GetMessageW(&msg, nullptr, 0, 0) > 0) {
+    while (running_ && !windows_.empty() && GetMessageW(&msg, nullptr, 0, 0) > 0) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
@@ -1126,21 +1102,20 @@ void Neu_Application::run()
 
 void Neu_Application::quit()
 {
+    // GUI-thread quit: the dispatch loop observes this after the callback.
+    // Posting WM_QUIT here poisons a later run() or another UI session.
     running_ = false;
-    PostQuitMessage(0);
 }
 
 void Neu_Application::registerWindow(Neu_Window* win)
 {
     if (win && std::find(windows_.begin(), windows_.end(), win) == windows_.end()) {
-        if (windows_.empty()) mainWindow_ = win;
         windows_.push_back(win);
     }
 }
 
 void Neu_Application::unregisterWindow(Neu_Window* win)
 {
-    if (mainWindow_ == win) mainWindow_ = nullptr;
     windows_.erase(std::remove(windows_.begin(), windows_.end(), win), windows_.end());
 }
 
@@ -1249,7 +1224,9 @@ void Neu_DrawSmoothDropShadow(Display*, Drawable drawable, GC, const Neu_Color& 
     HGDIOBJ oldBrush = SelectObject(drawable, brush);
     HGDIOBJ oldPen = SelectObject(drawable, pen);
     FillPath(drawable);
-    RestoreDC(drawable, saved);
+    SelectObject(drawable, oldPen);
+    SelectObject(drawable, oldBrush);
+    if (saved) RestoreDC(drawable, saved);
     DeleteObject(pen);
     DeleteObject(brush);
 }
@@ -1309,23 +1286,17 @@ static std::string lowerName(std::string value)
 
 Neu_Theme Neu_Theme::Light()
 {
-    Neu_Theme t = makeTheme({245, 248, 252, 255}, {238, 246, 255, 235}, {150, 175, 205, 255}, {20, 28, 38, 255}, {70, 135, 220, 255}, {225, 238, 255, 255}, {190, 215, 250, 255}, {36, 52, 70, 85}, {255, 255, 232, 245}, {118, 132, 72, 255}, 12);
-    t.name = "Light";
-    return t;
+    return makeTheme({245, 248, 252, 255}, {238, 246, 255, 235}, {150, 175, 205, 255}, {20, 28, 38, 255}, {70, 135, 220, 255}, {225, 238, 255, 255}, {190, 215, 250, 255}, {36, 52, 70, 85}, {255, 255, 232, 245}, {118, 132, 72, 255}, 12);
 }
 
 Neu_Theme Neu_Theme::Dark()
 {
-    Neu_Theme t = makeTheme({24, 28, 34, 255}, {42, 48, 58, 230}, {90, 105, 125, 255}, {235, 240, 248, 255}, {105, 160, 245, 255}, {55, 64, 78, 255}, {70, 85, 105, 255}, {0, 0, 0, 125}, {52, 58, 68, 250}, {145, 165, 200, 255}, 12);
-    t.name = "Dark";
-    return t;
+    return makeTheme({24, 28, 34, 255}, {42, 48, 58, 230}, {90, 105, 125, 255}, {235, 240, 248, 255}, {105, 160, 245, 255}, {55, 64, 78, 255}, {70, 85, 105, 255}, {0, 0, 0, 125}, {52, 58, 68, 250}, {145, 165, 200, 255}, 12);
 }
 
 Neu_Theme Neu_Theme::BlueGlass()
 {
-    Neu_Theme t = makeTheme({222, 237, 255, 255}, {240, 248, 255, 230}, {100, 150, 210, 255}, {10, 35, 70, 255}, {20, 100, 210, 255}, {224, 240, 255, 255}, {184, 215, 250, 255}, {30, 64, 110, 95}, {246, 251, 255, 250}, {95, 135, 190, 255}, 14);
-    t.name = "BlueGlass";
-    return t;
+    return makeTheme({222, 237, 255, 255}, {240, 248, 255, 230}, {100, 150, 210, 255}, {10, 35, 70, 255}, {20, 100, 210, 255}, {224, 240, 255, 255}, {184, 215, 250, 255}, {30, 64, 110, 95}, {246, 251, 255, 250}, {95, 135, 190, 255}, 14);
 }
 
 Neu_Theme Neu_Theme::Win95()
@@ -1334,120 +1305,87 @@ Neu_Theme Neu_Theme::Win95()
     t.shadowSize = 3;
     t.shadowOffsetX = 2;
     t.shadowOffsetY = 2;
-    t.name = "Win95";
     return t;
 }
 
 Neu_Theme Neu_Theme::WinXP()
 {
-    Neu_Theme t = makeTheme({236, 243, 252, 255}, {222, 234, 255, 255}, {59, 97, 156, 255}, {0, 0, 0, 255}, {49, 106, 197, 255}, {255, 238, 194, 255}, {251, 194, 94, 255}, {40, 62, 110, 95}, {255, 255, 225, 255}, {160, 140, 80, 255}, 8, "Tahoma:size=10:antialias=true");
-    t.name = "WinXP";
-    return t;
+    return makeTheme({236, 243, 252, 255}, {222, 234, 255, 255}, {59, 97, 156, 255}, {0, 0, 0, 255}, {49, 106, 197, 255}, {255, 238, 194, 255}, {251, 194, 94, 255}, {40, 62, 110, 95}, {255, 255, 225, 255}, {160, 140, 80, 255}, 8, "Tahoma:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::Win10()
 {
-    Neu_Theme t = makeTheme({243, 243, 243, 255}, {255, 255, 255, 240}, {210, 210, 210, 255}, {32, 32, 32, 255}, {0, 120, 215, 255}, {229, 241, 251, 255}, {204, 228, 247, 255}, {0, 0, 0, 85}, {255, 255, 225, 255}, {120, 120, 80, 255}, 2, "Segoe UI:size=10:antialias=true");
-    t.name = "Win10";
-    return t;
+    return makeTheme({243, 243, 243, 255}, {255, 255, 255, 240}, {210, 210, 210, 255}, {32, 32, 32, 255}, {0, 120, 215, 255}, {229, 241, 251, 255}, {204, 228, 247, 255}, {0, 0, 0, 85}, {255, 255, 225, 255}, {120, 120, 80, 255}, 2, "Segoe UI:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::Win11()
 {
-    Neu_Theme t = makeTheme({249, 249, 249, 255}, {255, 255, 255, 235}, {225, 225, 225, 255}, {32, 32, 32, 255}, {0, 103, 192, 255}, {238, 246, 255, 255}, {213, 234, 255, 255}, {0, 0, 0, 70}, {255, 255, 240, 250}, {120, 120, 90, 255}, 10, "Segoe UI Variable:size=10:antialias=true");
-    t.name = "Win11";
-    return t;
+    return makeTheme({249, 249, 249, 255}, {255, 255, 255, 235}, {225, 225, 225, 255}, {32, 32, 32, 255}, {0, 103, 192, 255}, {238, 246, 255, 255}, {213, 234, 255, 255}, {0, 0, 0, 70}, {255, 255, 240, 250}, {120, 120, 90, 255}, 10, "Segoe UI Variable:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::ClassicMotif()
 {
-    Neu_Theme t = makeTheme({174, 178, 195, 255}, {210, 213, 224, 255}, {93, 98, 114, 255}, {24, 24, 24, 255}, {55, 85, 150, 255}, {226, 228, 236, 255}, {185, 190, 204, 255}, {70, 70, 90, 80}, {255, 255, 220, 255}, {100, 100, 80, 255}, 2);
-    t.name = "ClassicMotif";
-    return t;
+    return makeTheme({174, 178, 195, 255}, {210, 213, 224, 255}, {93, 98, 114, 255}, {24, 24, 24, 255}, {55, 85, 150, 255}, {226, 228, 236, 255}, {185, 190, 204, 255}, {70, 70, 90, 80}, {255, 255, 220, 255}, {100, 100, 80, 255}, 2);
 }
 
 Neu_Theme Neu_Theme::SolarizedLight()
 {
-    Neu_Theme t = makeTheme({253, 246, 227, 255}, {238, 232, 213, 235}, {147, 161, 161, 255}, {101, 123, 131, 255}, {38, 139, 210, 255}, {232, 225, 202, 255}, {220, 210, 185, 255}, {88, 110, 117, 70}, {255, 252, 230, 250}, {181, 137, 0, 255}, 10);
-    t.name = "SolarizedLight";
-    return t;
+    return makeTheme({253, 246, 227, 255}, {238, 232, 213, 235}, {147, 161, 161, 255}, {101, 123, 131, 255}, {38, 139, 210, 255}, {232, 225, 202, 255}, {220, 210, 185, 255}, {88, 110, 117, 70}, {255, 252, 230, 250}, {181, 137, 0, 255}, 10);
 }
 
 Neu_Theme Neu_Theme::SolarizedDark()
 {
-    Neu_Theme t = makeTheme({0, 43, 54, 255}, {7, 54, 66, 235}, {88, 110, 117, 255}, {131, 148, 150, 255}, {38, 139, 210, 255}, {12, 69, 83, 255}, {20, 83, 98, 255}, {0, 0, 0, 130}, {7, 54, 66, 250}, {181, 137, 0, 255}, 10);
-    t.name = "SolarizedDark";
-    return t;
+    return makeTheme({0, 43, 54, 255}, {7, 54, 66, 235}, {88, 110, 117, 255}, {131, 148, 150, 255}, {38, 139, 210, 255}, {12, 69, 83, 255}, {20, 83, 98, 255}, {0, 0, 0, 130}, {7, 54, 66, 250}, {181, 137, 0, 255}, 10);
 }
 
 Neu_Theme Neu_Theme::Nord()
 {
-    Neu_Theme t = makeTheme({46, 52, 64, 255}, {59, 66, 82, 235}, {76, 86, 106, 255}, {236, 239, 244, 255}, {136, 192, 208, 255}, {67, 76, 94, 255}, {94, 129, 172, 255}, {0, 0, 0, 110}, {59, 66, 82, 250}, {129, 161, 193, 255}, 12);
-    t.name = "Nord";
-    return t;
+    return makeTheme({46, 52, 64, 255}, {59, 66, 82, 235}, {76, 86, 106, 255}, {236, 239, 244, 255}, {136, 192, 208, 255}, {67, 76, 94, 255}, {94, 129, 172, 255}, {0, 0, 0, 110}, {59, 66, 82, 250}, {129, 161, 193, 255}, 12);
 }
 
 Neu_Theme Neu_Theme::Dracula()
 {
-    Neu_Theme t = makeTheme({40, 42, 54, 255}, {68, 71, 90, 235}, {98, 114, 164, 255}, {248, 248, 242, 255}, {189, 147, 249, 255}, {80, 82, 105, 255}, {139, 233, 253, 255}, {0, 0, 0, 120}, {68, 71, 90, 250}, {255, 121, 198, 255}, 12);
-    t.name = "Dracula";
-    return t;
+    return makeTheme({40, 42, 54, 255}, {68, 71, 90, 235}, {98, 114, 164, 255}, {248, 248, 242, 255}, {189, 147, 249, 255}, {80, 82, 105, 255}, {139, 233, 253, 255}, {0, 0, 0, 120}, {68, 71, 90, 250}, {255, 121, 198, 255}, 12);
 }
 
 Neu_Theme Neu_Theme::GruvboxLight()
 {
-    Neu_Theme t = makeTheme({251, 241, 199, 255}, {235, 219, 178, 235}, {168, 153, 132, 255}, {60, 56, 54, 255}, {69, 133, 136, 255}, {242, 229, 188, 255}, {213, 196, 161, 255}, {80, 73, 69, 80}, {251, 241, 199, 250}, {181, 118, 20, 255}, 8);
-    t.name = "GruvboxLight";
-    return t;
+    return makeTheme({251, 241, 199, 255}, {235, 219, 178, 235}, {168, 153, 132, 255}, {60, 56, 54, 255}, {69, 133, 136, 255}, {242, 229, 188, 255}, {213, 196, 161, 255}, {80, 73, 69, 80}, {251, 241, 199, 250}, {181, 118, 20, 255}, 8);
 }
 
 Neu_Theme Neu_Theme::GruvboxDark()
 {
-    Neu_Theme t = makeTheme({40, 40, 40, 255}, {60, 56, 54, 235}, {102, 92, 84, 255}, {235, 219, 178, 255}, {250, 189, 47, 255}, {80, 73, 69, 255}, {104, 157, 106, 255}, {0, 0, 0, 130}, {60, 56, 54, 250}, {214, 93, 14, 255}, 8);
-    t.name = "GruvboxDark";
-    return t;
+    return makeTheme({40, 40, 40, 255}, {60, 56, 54, 235}, {102, 92, 84, 255}, {235, 219, 178, 255}, {250, 189, 47, 255}, {80, 73, 69, 255}, {104, 157, 106, 255}, {0, 0, 0, 130}, {60, 56, 54, 250}, {214, 93, 14, 255}, 8);
 }
 
 Neu_Theme Neu_Theme::HighContrastLight()
 {
-    Neu_Theme t = makeTheme({255, 255, 255, 255}, {255, 255, 255, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 255, 255}, {220, 235, 255, 255}, {190, 215, 255, 255}, {0, 0, 0, 90}, {255, 255, 210, 255}, {0, 0, 0, 255}, 0);
-    t.name = "HighContrastLight";
-    return t;
+    return makeTheme({255, 255, 255, 255}, {255, 255, 255, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 255, 255}, {220, 235, 255, 255}, {190, 215, 255, 255}, {0, 0, 0, 90}, {255, 255, 210, 255}, {0, 0, 0, 255}, 0);
 }
 
 Neu_Theme Neu_Theme::HighContrastDark()
 {
-    Neu_Theme t = makeTheme({0, 0, 0, 255}, {0, 0, 0, 255}, {255, 255, 255, 255}, {255, 255, 255, 255}, {255, 255, 0, 255}, {40, 40, 40, 255}, {70, 70, 70, 255}, {0, 0, 0, 0}, {0, 0, 0, 255}, {255, 255, 0, 255}, 0);
-    t.name = "HighContrastDark";
-    return t;
+    return makeTheme({0, 0, 0, 255}, {0, 0, 0, 255}, {255, 255, 255, 255}, {255, 255, 255, 255}, {255, 255, 0, 255}, {40, 40, 40, 255}, {70, 70, 70, 255}, {0, 0, 0, 0}, {0, 0, 0, 255}, {255, 255, 0, 255}, 0);
 }
 
 Neu_Theme Neu_Theme::UbuntuAubergine()
 {
-    Neu_Theme t = makeTheme({48, 10, 36, 255}, {246, 244, 241, 240}, {174, 167, 159, 255}, {45, 45, 45, 255}, {233, 84, 32, 255}, {255, 240, 230, 255}, {238, 177, 151, 255}, {0, 0, 0, 95}, {255, 247, 230, 250}, {150, 80, 40, 255}, 9, "Ubuntu:size=10:antialias=true");
-    t.name = "UbuntuAubergine";
-    return t;
+    return makeTheme({48, 10, 36, 255}, {246, 244, 241, 240}, {174, 167, 159, 255}, {45, 45, 45, 255}, {233, 84, 32, 255}, {255, 240, 230, 255}, {238, 177, 151, 255}, {0, 0, 0, 95}, {255, 247, 230, 250}, {150, 80, 40, 255}, 9, "Ubuntu:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::KDEBreeze()
 {
-    Neu_Theme t = makeTheme({239, 240, 241, 255}, {252, 252, 252, 240}, {189, 195, 199, 255}, {35, 38, 41, 255}, {61, 174, 233, 255}, {227, 244, 255, 255}, {199, 228, 247, 255}, {0, 0, 0, 70}, {255, 255, 230, 250}, {110, 125, 130, 255}, 5, "Noto Sans:size=10:antialias=true");
-    t.name = "KDEBreeze";
-    return t;
+    return makeTheme({239, 240, 241, 255}, {252, 252, 252, 240}, {189, 195, 199, 255}, {35, 38, 41, 255}, {61, 174, 233, 255}, {227, 244, 255, 255}, {199, 228, 247, 255}, {0, 0, 0, 70}, {255, 255, 230, 250}, {110, 125, 130, 255}, 5, "Noto Sans:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::MacAqua()
 {
-    Neu_Theme t = makeTheme({236, 238, 241, 255}, {255, 255, 255, 238}, {180, 185, 194, 255}, {30, 30, 30, 255}, {0, 122, 255, 255}, {232, 243, 255, 255}, {207, 229, 255, 255}, {0, 0, 0, 75}, {255, 255, 230, 250}, {130, 130, 90, 255}, 11, "San Francisco:size=10:antialias=true");
-    t.name = "MacAqua";
-    return t;
+    return makeTheme({236, 238, 241, 255}, {255, 255, 255, 238}, {180, 185, 194, 255}, {30, 30, 30, 255}, {0, 122, 255, 255}, {232, 243, 255, 255}, {207, 229, 255, 255}, {0, 0, 0, 75}, {255, 255, 230, 250}, {130, 130, 90, 255}, 11, "San Francisco:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::MaterialLight()
 {
-    Neu_Theme t = makeTheme({250, 250, 250, 255}, {255, 255, 255, 240}, {224, 224, 224, 255}, {33, 33, 33, 255}, {33, 150, 243, 255}, {227, 242, 253, 255}, {187, 222, 251, 255}, {0, 0, 0, 80}, {255, 253, 231, 250}, {158, 158, 158, 255}, 6, "Roboto:size=10:antialias=true");
-    t.name = "MaterialLight";
-    return t;
+    return makeTheme({250, 250, 250, 255}, {255, 255, 255, 240}, {224, 224, 224, 255}, {33, 33, 33, 255}, {33, 150, 243, 255}, {227, 242, 253, 255}, {187, 222, 251, 255}, {0, 0, 0, 80}, {255, 253, 231, 250}, {158, 158, 158, 255}, 6, "Roboto:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::MaterialDark()
@@ -1460,97 +1398,52 @@ Neu_Theme Neu_Theme::MaterialDark()
     t.antiAliasMode = Neu_AntiAliasMode::SSAA;
     t.antiAliasSamples = 4;
     t.setDefaultEdgeCorners();
-    t.name = "MaterialDark";
     return t;
 }
 
 Neu_Theme Neu_Theme::Ocean()
 {
-    Neu_Theme t = makeTheme({8, 54, 78, 255}, {221, 245, 252, 230}, {64, 164, 196, 255}, {4, 40, 56, 255}, {0, 157, 196, 255}, {198, 235, 247, 255}, {158, 215, 235, 255}, {0, 30, 50, 95}, {232, 251, 255, 250}, {0, 120, 160, 255}, 13);
-    t.name = "Ocean";
-    return t;
+    return makeTheme({8, 54, 78, 255}, {221, 245, 252, 230}, {64, 164, 196, 255}, {4, 40, 56, 255}, {0, 157, 196, 255}, {198, 235, 247, 255}, {158, 215, 235, 255}, {0, 30, 50, 95}, {232, 251, 255, 250}, {0, 120, 160, 255}, 13);
 }
 
 Neu_Theme Neu_Theme::Forest()
 {
-    Neu_Theme t = makeTheme({30, 64, 42, 255}, {235, 248, 235, 230}, {91, 140, 92, 255}, {28, 50, 30, 255}, {54, 136, 74, 255}, {219, 242, 220, 255}, {184, 224, 188, 255}, {0, 40, 0, 90}, {250, 255, 232, 250}, {91, 120, 60, 255}, 12);
-    t.name = "Forest";
-    return t;
+    return makeTheme({30, 64, 42, 255}, {235, 248, 235, 230}, {91, 140, 92, 255}, {28, 50, 30, 255}, {54, 136, 74, 255}, {219, 242, 220, 255}, {184, 224, 188, 255}, {0, 40, 0, 90}, {250, 255, 232, 250}, {91, 120, 60, 255}, 12);
 }
 
 Neu_Theme Neu_Theme::Rose()
 {
-    Neu_Theme t = makeTheme({255, 242, 246, 255}, {255, 250, 252, 235}, {224, 143, 166, 255}, {82, 29, 45, 255}, {214, 65, 112, 255}, {255, 232, 239, 255}, {246, 199, 214, 255}, {80, 0, 30, 70}, {255, 250, 230, 250}, {190, 90, 120, 255}, 14);
-    t.name = "Rose";
-    return t;
+    return makeTheme({255, 242, 246, 255}, {255, 250, 252, 235}, {224, 143, 166, 255}, {82, 29, 45, 255}, {214, 65, 112, 255}, {255, 232, 239, 255}, {246, 199, 214, 255}, {80, 0, 30, 70}, {255, 250, 230, 250}, {190, 90, 120, 255}, 14);
 }
 
 Neu_Theme Neu_Theme::Amber()
 {
-    Neu_Theme t = makeTheme({255, 248, 225, 255}, {255, 253, 240, 235}, {212, 163, 60, 255}, {65, 48, 20, 255}, {255, 152, 0, 255}, {255, 239, 190, 255}, {255, 213, 128, 255}, {80, 55, 0, 70}, {255, 255, 232, 250}, {180, 120, 40, 255}, 10);
-    t.name = "Amber";
-    return t;
+    return makeTheme({255, 248, 225, 255}, {255, 253, 240, 235}, {212, 163, 60, 255}, {65, 48, 20, 255}, {255, 152, 0, 255}, {255, 239, 190, 255}, {255, 213, 128, 255}, {80, 55, 0, 70}, {255, 255, 232, 250}, {180, 120, 40, 255}, 10);
 }
 
 Neu_Theme Neu_Theme::Slate()
 {
-    Neu_Theme t = makeTheme({226, 232, 240, 255}, {248, 250, 252, 235}, {148, 163, 184, 255}, {30, 41, 59, 255}, {59, 130, 246, 255}, {241, 245, 249, 255}, {203, 213, 225, 255}, {15, 23, 42, 70}, {255, 255, 230, 250}, {100, 116, 139, 255}, 10);
-    t.name = "Slate";
-    return t;
+    return makeTheme({226, 232, 240, 255}, {248, 250, 252, 235}, {148, 163, 184, 255}, {30, 41, 59, 255}, {59, 130, 246, 255}, {241, 245, 249, 255}, {203, 213, 225, 255}, {15, 23, 42, 70}, {255, 255, 230, 250}, {100, 116, 139, 255}, 10);
 }
 
 Neu_Theme Neu_Theme::Candy()
 {
-    Neu_Theme t = makeTheme({255, 245, 252, 255}, {255, 255, 255, 238}, {190, 160, 230, 255}, {76, 42, 100, 255}, {236, 72, 153, 255}, {245, 230, 255, 255}, {244, 194, 230, 255}, {90, 40, 120, 70}, {255, 250, 240, 250}, {190, 120, 200, 255}, 16);
-    t.name = "Candy";
-    return t;
+    return makeTheme({255, 245, 252, 255}, {255, 255, 255, 238}, {190, 160, 230, 255}, {76, 42, 100, 255}, {236, 72, 153, 255}, {245, 230, 255, 255}, {244, 194, 230, 255}, {90, 40, 120, 70}, {255, 250, 240, 250}, {190, 120, 200, 255}, 16);
 }
 
 Neu_Theme Neu_Theme::TerminalGreen()
 {
-    Neu_Theme t = makeTheme({0, 20, 0, 255}, {0, 35, 0, 240}, {0, 128, 0, 255}, {160, 255, 160, 255}, {0, 255, 65, 255}, {0, 55, 0, 255}, {0, 85, 0, 255}, {0, 0, 0, 130}, {0, 40, 0, 250}, {0, 255, 65, 255}, 4, "DejaVu Sans Mono:size=10:antialias=true");
-    t.name = "TerminalGreen";
-    return t;
+    return makeTheme({0, 20, 0, 255}, {0, 35, 0, 240}, {0, 128, 0, 255}, {160, 255, 160, 255}, {0, 255, 65, 255}, {0, 55, 0, 255}, {0, 85, 0, 255}, {0, 0, 0, 130}, {0, 40, 0, 250}, {0, 255, 65, 255}, 4, "DejaVu Sans Mono:size=10:antialias=true");
 }
 
 Neu_Theme Neu_Theme::CorporateBlue()
 {
-    Neu_Theme t = makeTheme({237, 242, 248, 255}, {255, 255, 255, 238}, {166, 184, 204, 255}, {25, 42, 63, 255}, {31, 85, 158, 255}, {225, 237, 252, 255}, {198, 219, 245, 255}, {20, 40, 80, 65}, {255, 255, 232, 250}, {114, 132, 155, 255}, 8);
-    t.name = "CorporateBlue";
-    return t;
+    return makeTheme({237, 242, 248, 255}, {255, 255, 255, 238}, {166, 184, 204, 255}, {25, 42, 63, 255}, {31, 85, 158, 255}, {225, 237, 252, 255}, {198, 219, 245, 255}, {20, 40, 80, 65}, {255, 255, 232, 250}, {114, 132, 155, 255}, 8);
 }
-
-namespace {
-static Neu_Theme supernovaTheme(const char* name, Neu_Color highlight)
-{
-    Neu_Theme t = Neu_Theme::MaterialDark();
-    t.name = name;
-    t.accent = t.highlight = t.hover = t.focus = t.hintBorder = highlight;
-    t.pressed = Neu_DarkenColor(highlight, 20);
-    return t;
-}
-static Neu_Theme offWhiteTheme(const char* name, Neu_Color highlight)
-{
-    Neu_Theme t = supernovaTheme(name, highlight);
-    t.background = t.glass = t.hintBackground = Neu_Color{242,240,239,255};
-    t.text = {33,33,33,255};
-    t.controlGradientTop = Neu_LightenColor(t.glass,8);
-    t.controlGradientBottom = Neu_DarkenColor(t.glass,8);
-    t.shadow = {0,0,0,70};
-    return t;
-}
-}
-
-Neu_Theme Neu_Theme::SupernovaRed1() { return supernovaTheme("supernova red 1", {195,0,51,255}); }
-Neu_Theme Neu_Theme::SupernovaRed2() { return supernovaTheme("supernova red 2", {204,0,51,255}); }
-Neu_Theme Neu_Theme::SupernovaRed3() { return supernovaTheme("supernova red 3", {255,30,81,255}); }
-Neu_Theme Neu_Theme::OffWhite1() { return offWhiteTheme("off-white-1", {195,0,51,255}); }
-Neu_Theme Neu_Theme::OffWhite2() { return offWhiteTheme("off-white-2", {204,0,51,255}); }
-Neu_Theme Neu_Theme::OffWhite3() { return offWhiteTheme("off-white-3", {255,30,81,255}); }
 
 std::vector<std::string> Neu_Theme::BuiltInThemeNames()
 {
-    return {"MaterialDark", "Light", "Dark", "BlueGlass", "Win95", "WinXP", "Win10", "Win11", "ClassicMotif", "SolarizedLight", "SolarizedDark", "Nord", "Dracula", "GruvboxLight", "GruvboxDark", "HighContrastLight", "HighContrastDark", "UbuntuAubergine", "KDEBreeze", "MacAqua", "MaterialLight", "Ocean", "Forest", "Rose", "Amber", "Slate", "Candy", "TerminalGreen", "CorporateBlue", "supernova red 1", "supernova red 2", "supernova red 3", "off-white-1", "off-white-2", "off-white-3"};
+    return {"MaterialDark", "Light", "Dark", "BlueGlass", "Win95", "WinXP", "Win10", "Win11", "ClassicMotif", "SolarizedLight", "SolarizedDark", "Nord", "Dracula", "GruvboxLight", "GruvboxDark", "HighContrastLight", "HighContrastDark", "UbuntuAubergine", "KDEBreeze", "MacAqua", "MaterialLight", "Ocean", "Forest", "Rose", "Amber", "Slate", "Candy", "TerminalGreen", "CorporateBlue"};
 }
 
 Neu_Theme Neu_Theme::BuiltInThemeByName(const std::string& name)
@@ -1585,12 +1478,6 @@ Neu_Theme Neu_Theme::BuiltInThemeByName(const std::string& name)
     if (key == "candy") return Candy();
     if (key == "terminalgreen") return TerminalGreen();
     if (key == "corporateblue") return CorporateBlue();
-    if (key == "supernovared1") return SupernovaRed1();
-    if (key == "supernovared2") return SupernovaRed2();
-    if (key == "supernovared3") return SupernovaRed3();
-    if (key == "offwhite1") return OffWhite1();
-    if (key == "offwhite2") return OffWhite2();
-    if (key == "offwhite3") return OffWhite3();
     return Light();
 }
 
@@ -1696,8 +1583,8 @@ Neu_Control::Neu_Control(Neu_Layout layout)
 
 bool Neu_Control::contains(int x, int y) const
 {
-    Neu_Rect r = bounds();
-    return x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
+    const auto r=bounds();
+    return x>=r.x && y>=r.y && int64_t(x)<int64_t(r.x)+r.width && int64_t(y)<int64_t(r.y)+r.height;
 }
 
 void Neu_Control::setText(const std::string& text)
@@ -1709,14 +1596,12 @@ void Neu_Control::setText(const std::string& text)
 
 void Neu_Control::setScrollOffset(int x, int y)
 {
-    const auto r = bounds();
-    const int maxX = std::max(0, virtualSize_.width - r.width);
-    const int maxY = std::max(0, virtualSize_.height - r.height);
-    scrollX_ = std::max(0, std::min(x, maxX));
-    scrollY_ = std::max(0, std::min(y, maxY));
-    if (callbacks_.onScroll) {
-        callbacks_.onScroll(this, scrollX_, scrollY_, callbacks_.userData);
-    }
+    const auto r=bounds();
+    const int nx=std::clamp(x,0,boundedCoordinate(std::max<int64_t>(0,int64_t(virtualSize_.width)-r.width)));
+    const int ny=std::clamp(y,0,boundedCoordinate(std::max<int64_t>(0,int64_t(virtualSize_.height)-r.height)));
+    if(nx==scrollX_ && ny==scrollY_) return;
+    scrollX_=nx;scrollY_=ny;
+    if(callbacks_.onScroll) callbacks_.onScroll(this,nx,ny,callbacks_.userData);
     requestRedraw();
 }
 
@@ -1758,8 +1643,8 @@ void Neu_Control::drawTextColored(Display*,
 {
     SetBkMode(drawable, TRANSPARENT);
     SetTextColor(drawable, rgb(color));
-    HFONT font = createTextFont(bold, italic, underline, strikethrough || doubleStrikethrough, monospace, headingLevel);
-    HGDIOBJ old = SelectObject(drawable, font ? font : uiFont());
+    auto font = detail::acquireTextFont(bold, italic, underline, strikethrough || doubleStrikethrough, monospace, headingLevel);
+    detail::SelectedFont selectedFont(drawable, font, font ? nullptr : uiFont());
     std::wstring w = toWide(s);
     TextOutW(drawable, x, y, w.c_str(), static_cast<int>(w.size()));
 
@@ -1774,10 +1659,6 @@ void Neu_Control::drawTextColored(Display*,
         LineTo(drawable, x + sz.cx, y + 10);
         SelectObject(drawable, oldPen);
         DeleteObject(pen);
-    }
-    SelectObject(drawable, old);
-    if (font) {
-        DeleteObject(font);
     }
 }
 
@@ -1795,15 +1676,11 @@ int Neu_Control::measureTextWidth(Display*,
     if (!hdc) {
         return static_cast<int>(s.size()) * (monospace ? 8 : 7);
     }
-    HFONT font = createTextFont(bold, italic, false, false, monospace, headingLevel);
-    HGDIOBJ old = SelectObject(hdc, font ? font : uiFont());
+    auto font = detail::acquireTextFont(bold, italic, false, false, monospace, headingLevel);
+    detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
     std::wstring w = toWide(s);
     SIZE sz{};
     GetTextExtentPoint32W(hdc, w.c_str(), static_cast<int>(w.size()), &sz);
-    SelectObject(hdc, old);
-    if (font) {
-        DeleteObject(font);
-    }
     return std::max(0, static_cast<int>(sz.cx));
 }
 
@@ -1916,9 +1793,6 @@ void Neu_Control::drawIconBmp(Display*, Drawable drawable, GC, int x, int y, int
 
 void Neu_Control::drawShadow(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
 {
-    // Labels have transparent faces; a filled shadow behind them makes dark
-    // text unreadable on light themes.
-    if (dynamic_cast<Neu_Label*>(this)) return;
     if (!g_options.drawShadows) {
         return;
     }
@@ -2027,9 +1901,9 @@ void Neu_Control::drawScrollbars(Display*, Drawable drawable, GC, const Neu_Them
         const int trackX = r.x + r.width - 10;
         const int trackY = r.y + 8;
         const int trackH = std::max(1, r.height - 16);
-        const int thumbH = std::max(20, trackH * r.height / std::max(1, virtualSize_.height));
+        const int thumbH = std::max(20, boundedCoordinate(int64_t(trackH) * r.height / std::max(1, virtualSize_.height)));
         const int maxY = std::max(1, virtualSize_.height - r.height);
-        const int thumbY = trackY + (trackH - thumbH) * scrollY_ / maxY;
+        const int thumbY = trackY + boundedCoordinate(int64_t(trackH - thumbH) * scrollY_ / maxY);
         RECT tr{trackX, trackY, trackX + 5, trackY + trackH};
         RECT th{trackX - 1, thumbY, trackX + 6, thumbY + thumbH};
         FillRect(drawable, &tr, track);
@@ -2040,9 +1914,9 @@ void Neu_Control::drawScrollbars(Display*, Drawable drawable, GC, const Neu_Them
         const int trackX = r.x + 8;
         const int trackY = r.y + r.height - 10;
         const int trackW = std::max(1, r.width - 16);
-        const int thumbW = std::max(20, trackW * r.width / std::max(1, virtualSize_.width));
+        const int thumbW = std::max(20, boundedCoordinate(int64_t(trackW) * r.width / std::max(1, virtualSize_.width)));
         const int maxX = std::max(1, virtualSize_.width - r.width);
-        const int thumbX = trackX + (trackW - thumbW) * scrollX_ / maxX;
+        const int thumbX = trackX + boundedCoordinate(int64_t(trackW - thumbW) * scrollX_ / maxX);
         RECT tr{trackX, trackY, trackX + trackW, trackY + 5};
         RECT th{thumbX, trackY - 1, thumbX + thumbW, trackY + 6};
         FillRect(drawable, &tr, track);
@@ -2106,14 +1980,11 @@ void Neu_Control::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& th
 
 void Neu_Control::handleXEvent(XEvent& ev)
 {
-    if (ev.message == WM_CANCELMODE || ev.message == WM_CAPTURECHANGED) {
-        pressed_ = false;
-        activeScrollDrag_ = 0;
-        hover_ = false;
-        hoverHintArmed_ = false;
-        requestRedraw();
-        return;
+    if(ev.message==WM_CANCELMODE) {
+        pressed_=false;activeScrollDrag_=0;hover_=false;hoverHintArmed_=false;
+        requestRedraw();return;
     }
+    if(!enabled_ || !visible_) return;
     const bool inside = contains(ev.x, ev.y);
 
     auto resetHintAnchor = [&]() {
@@ -2132,12 +2003,12 @@ void Neu_Control::handleXEvent(XEvent& ev)
             const int trackY = r.y + 8;
             const int trackH = std::max(1, r.height - 16);
             const int maxY = std::max(1, virtualSize_.height - r.height);
-            setScrollOffset(scrollX_, (ev.y - trackY) * maxY / trackH);
+            setScrollOffset(scrollX_, boundedCoordinate((int64_t(ev.y) - trackY) * maxY / trackH));
         } else if (activeScrollDrag_ == 2) {
             const int trackX = r.x + 8;
             const int trackW = std::max(1, r.width - 16);
             const int maxX = std::max(1, virtualSize_.width - r.width);
-            setScrollOffset((ev.x - trackX) * maxX / trackW, scrollY_);
+            setScrollOffset(boundedCoordinate((int64_t(ev.x) - trackX) * maxX / trackW), scrollY_);
         }
         return true;
     };
@@ -2150,20 +2021,14 @@ void Neu_Control::handleXEvent(XEvent& ev)
             if (!hover_) {
                 hover_ = true;
                 resetHintAnchor();
-                if (callbacks_.onFocus) {
-                    callbacks_.onFocus(this, callbacks_.userData);
-                }
                 requestRedraw();
-            } else if (std::abs(ev.x - hoverAnchorX_) > 4 || std::abs(ev.y - hoverAnchorY_) > 4) {
+            } else if (std::abs(int64_t(ev.x) - hoverAnchorX_) > 4 || std::abs(int64_t(ev.y) - hoverAnchorY_) > 4) {
                 resetHintAnchor();
                 requestRedraw();
             }
         } else if (hover_) {
             hover_ = false;
             hoverHintArmed_ = false;
-            if (callbacks_.onBlur) {
-                callbacks_.onBlur(this, callbacks_.userData);
-            }
             requestRedraw();
         }
         return;
@@ -2173,12 +2038,8 @@ void Neu_Control::handleXEvent(XEvent& ev)
         if (hover_) {
             hover_ = false;
             hoverHintArmed_ = false;
-            if (callbacks_.onBlur) {
-                callbacks_.onBlur(this, callbacks_.userData);
-            }
             requestRedraw();
         }
-        activeScrollDrag_ = 0;
         return;
     }
 
@@ -2231,7 +2092,8 @@ void Neu_Control::handleXEvent(XEvent& ev)
             setScrollOffset(scrollX_ + delta * 48, scrollY_);
         }
     } else if (ev.message == WM_KEYDOWN && focused_ && callbacks_.onKeyDown) {
-        callbacks_.onKeyDown(this, static_cast<KeySym>(ev.wParam), 0, callbacks_.userData);
+        const unsigned int state=(shiftDownWin32()?1U:0U)|(ctrlDownWin32()?4U:0U)|(altDownWin32()?8U:0U);
+        callbacks_.onKeyDown(this, static_cast<KeySym>(ev.wParam), state, callbacks_.userData);
     }
 }
 
@@ -2452,7 +2314,13 @@ void Neu_Textbox::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& th
 
 void Neu_Textbox::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE) {
+        mouseSelecting_=mouseDraggingSelectedText_=false;dragText_.clear();
+        Neu_Control::handleXEvent(ev);return;
+    }
+    if(!enabled_ || !visible_) return;
     Neu_Control::handleXEvent(ev);
+    if((ev.message==WM_KEYDOWN || ev.message==WM_CHAR) && !editEligible(*this)) return;
 
     if (ev.message == WM_LBUTTONDOWN && contains(ev.x, ev.y)) {
         Neu_Rect r = bounds();
@@ -2751,6 +2619,8 @@ void Neu_Multilinetextbox::draw(Display* d, Drawable drawable, GC gc, const Neu_
 
 void Neu_Multilinetextbox::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){Neu_Textbox::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_) return;
     auto cursorFromPoint = [&](int px, int py) -> size_t {
         Neu_Rect r = bounds();
         constexpr int lineHeight = 20;
@@ -2803,6 +2673,10 @@ void Neu_Multilinetextbox::handleXEvent(XEvent& ev)
     }
 
     if (focused_ && ev.message == WM_KEYDOWN) {
+        if(ev.wParam==VK_UP || ev.wParam==VK_DOWN || ev.wParam==VK_HOME || ev.wParam==VK_END || ev.wParam==VK_PRIOR || ev.wParam==VK_NEXT) {
+            Neu_Control::handleXEvent(ev);
+            if(!editEligible(*this)) return;
+        }
         const bool shift = shiftDownWin32();
         size_t lineIndex = 0;
         size_t lineStart = 0;
@@ -2852,7 +2726,7 @@ void Neu_Multilinetextbox::handleXEvent(XEvent& ev)
         }
     }
 
-    if (focused_ && ev.message == WM_CHAR && (ev.wParam == L'\r' || ev.wParam == L'\n')) {
+    if (editEligible(*this) && ev.message == WM_CHAR && (ev.wParam == L'\r' || ev.wParam == L'\n')) {
         replaceSelectionWith("\n");
         requestRedraw();
         return;
@@ -2898,6 +2772,9 @@ void Neu_Listbox::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& th
 
 void Neu_Listbox::handleXEvent(XEvent& ev)
 {
+    if(!enabled_ || !visible_) return;
+    const auto size=bounds();setAutoScroll(true);
+    setVirtualSize(size.width,std::max(size.height,boundedCoordinate(int64_t(items_.size())*22+16)));
     Neu_Control::handleXEvent(ev);
     if (!contains(ev.x, ev.y)) {
         if (ev.message == WM_MOUSELEAVE && hoveredIndex_ != -1) {
@@ -3058,6 +2935,8 @@ void Neu_ComboBox::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& t
 
 void Neu_ComboBox::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){open_=false;Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_) return;
     Neu_Control::handleXEvent(ev);
     Neu_Rect r = bounds();
     const int itemH = 22;
@@ -3071,7 +2950,9 @@ void Neu_ComboBox::handleXEvent(XEvent& ev)
     if (ev.message == WM_MOUSEWHEEL && inDrop && !items_.empty()) {
         const int delta = GET_WHEEL_DELTA_WPARAM(ev.wParam);
         const int maxScroll = neuMaxIntWin32(0, static_cast<int>(items_.size()) * itemH - (dropH - 4));
+        const int previous=scrollY_;
         scrollY_ = neuMaxIntWin32(0, neuMinIntWin32(maxScroll, scrollY_ + (delta < 0 ? itemH : -itemH)));
+        if(previous!=scrollY_ && callbacks_.onScroll)callbacks_.onScroll(this,scrollX_,scrollY_,callbacks_.userData);
         requestRedraw();
         return;
     }
@@ -3097,26 +2978,7 @@ void Neu_ComboBox::handleXEvent(XEvent& ev)
     if (ev.message == WM_LBUTTONDOWN && inDrop && !items_.empty()) {
         const int idx = neuMaxIntWin32(0, neuMinIntWin32(static_cast<int>(items_.size()) - 1, (ev.y - (dropY + 4) + scrollY_) / itemH));
         selected_ = idx;
-        if (shiftDownWin32() && multiSelect_ && anchorIndex_ >= 0) {
-            selectedIndices_.clear();
-            const int a = std::min(anchorIndex_, idx);
-            const int b = std::max(anchorIndex_, idx);
-            for (int i = a; i <= b; ++i) {
-                selectedIndices_.insert(i);
-            }
-        } else if (ctrlDownWin32() && multiSelect_) {
-            if (selectedIndices_.count(idx) != 0U) {
-                selectedIndices_.erase(idx);
-            } else {
-                selectedIndices_.insert(idx);
-            }
-            anchorIndex_ = idx;
-        } else {
-            selectedIndices_.clear();
-            selectedIndices_.insert(idx);
-            anchorIndex_ = idx;
-            open_ = false;
-        }
+        selectedIndices_.clear();selectedIndices_.insert(idx);anchorIndex_=idx;open_=false;
         if (callbacks_.onSelectionChanged) {
             callbacks_.onSelectionChanged(this,
                                           selected_,
@@ -3321,6 +3183,8 @@ void Neu_ListView::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& t
 
 void Neu_ListView::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){resizingColumn_=-1;Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
     if (!model_) {
         Neu_Control::handleXEvent(ev);
         return;
@@ -3817,61 +3681,11 @@ void Neu_Placement::handleXEvent(XEvent& ev)
     Neu_Control::handleXEvent(ev);
 }
 
-int Neu_PopWindowMenu::submenuRowCount() const
-{
-    const int available = std::max(1, (bounds().height - 20) / 24);
-    return submenuRowsPerColumn_ > 0 ? std::min(available, submenuRowsPerColumn_) : available;
-}
-
-size_t Neu_PopWindowMenu::submenuItemCount() const
-{
-    if (selectedCategory_ < 0 || selectedCategory_ >= static_cast<int>(categories_.size())) return 0;
-    const auto it = items_.find(categories_[static_cast<size_t>(selectedCategory_)]);
-    return it == items_.end() ? 0 : it->second.size();
-}
-
-Neu_Rect Neu_PopWindowMenu::submenuItemBounds(size_t index) const
-{
-    const size_t count = submenuItemCount();
-    if (index >= count) return {};
-    const auto r = bounds();
-    const int sidebar = std::max(1, std::min(180, r.width / 3));
-    const int rows = submenuRowCount();
-    const size_t columns = (count + rows - 1) / rows;
-    const size_t column = index / rows;
-    const int left = r.x + sidebar + 8;
-    const int available = std::max(0, r.width - sidebar - 16);
-    const int columnLeft = left + static_cast<int>(column * available / columns);
-    const int columnRight = left + static_cast<int>((column + 1) * available / columns);
-    return {columnLeft + 4, r.y + 10 + static_cast<int>(index % rows) * 24,
-            std::max(0, columnRight - columnLeft - 8), std::min(24, std::max(0, r.height - 10 - static_cast<int>(index % rows) * 24))};
-}
-
-std::vector<Neu_Rect> Neu_PopWindowMenu::submenuColumnDividers() const
-{
-    const auto r = bounds();
-    const int sidebar = std::max(1, std::min(180, r.width / 3));
-    const size_t count = submenuItemCount();
-    const int rows = submenuRowCount();
-    const size_t columns = count ? (count + rows - 1) / rows : 0;
-    const int top = r.y + static_cast<int>(std::ceil(r.height * 0.1));
-    const int bottom = r.y + static_cast<int>(std::floor(r.height * 0.9));
-    std::vector<Neu_Rect> dividers;
-    for (size_t column = 1; column < columns; ++column) {
-        const int x = r.x + sidebar + 8 + static_cast<int>(column * std::max(0, r.width - sidebar - 16) / columns);
-        dividers.push_back({x, top, 1, std::max(0, bottom - top)});
-    }
-    return dividers;
-}
-
 void Neu_PopWindowMenu::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
 {
     Neu_Control::draw(d, drawable, gc, theme);
     const Neu_Rect r = bounds();
     const int sidebarWidth = neuMaxIntWin32(1, neuMinIntWin32(180, r.width / 3));
-
-    const int saved = SaveDC(drawable);
-    IntersectClipRect(drawable, r.x, r.y, r.x + r.width, r.y + r.height);
 
     fillRound(drawable,
               Neu_Rect{r.x + 4, r.y + 4, neuMaxIntWin32(1, sidebarWidth - 8), neuMaxIntWin32(1, r.height - 8)},
@@ -3879,91 +3693,60 @@ void Neu_PopWindowMenu::draw(Display* d, Drawable drawable, GC gc, const Neu_The
               rgb(theme.hover),
               rgb(theme.border));
 
-    const int sidebarSaved = SaveDC(drawable);
-    IntersectClipRect(drawable, r.x + 4, r.y + 4, r.x + sidebarWidth - 4, r.y + r.height - 4);
     int y = r.y + 14;
     for (int index = 0; index < static_cast<int>(categories_.size()); ++index) {
-        if (index == hoveredCategory_) {
+        if (index == selectedCategory_) {
             fillRound(drawable,
                       Neu_Rect{r.x + 8, y - 4, neuMaxIntWin32(1, sidebarWidth - 16), 22},
                       neuMaxIntWin32(2, theme.radius - 4),
-                      rgb(theme.highlight),
+                      rgb(theme.pressed),
                       rgb(theme.focus));
         }
         drawText(d, drawable, gc, theme, categories_[static_cast<size_t>(index)], r.x + 14, y);
         y += 24;
     }
-    RestoreDC(drawable, sidebarSaved);
 
     if (!categories_.empty()) {
         selectedCategory_ = neuMaxIntWin32(0, neuMinIntWin32(selectedCategory_, static_cast<int>(categories_.size()) - 1));
         auto it = items_.find(categories_[static_cast<size_t>(selectedCategory_)]);
         if (it != items_.end()) {
-            for (size_t index = 0; index < it->second.size(); ++index) {
-                const auto item = submenuItemBounds(index);
-                const int itemSaved = SaveDC(drawable);
-                IntersectClipRect(drawable, item.x, item.y, item.x + item.width, item.y + item.height);
-                if (static_cast<int>(index) == highlightedItem_)
-                    fillRound(drawable, item, std::max(2, theme.radius - 4), rgb(theme.highlight), rgb(theme.focus));
-                drawText(d, drawable, gc, theme,
-                         truncateTextToWidth(d, drawable, gc, theme, it->second[index], std::max(0, item.width - 12)), item.x + 6, item.y + 4);
-                RestoreDC(drawable, itemSaved);
+            y = r.y + 14;
+            const int itemLeft = r.x + sidebarWidth + 18;
+            const int itemWidth = neuMaxIntWin32(1, r.width - sidebarWidth - 28);
+            int saved = SaveDC(drawable);
+            IntersectClipRect(drawable, itemLeft, r.y + 6, r.x + r.width - 8, r.y + r.height - 8);
+            for (const auto& item : it->second) {
+                const std::string visible = truncateTextToWidth(d, drawable, gc, theme, item, itemWidth);
+                drawText(d, drawable, gc, theme, visible, itemLeft, y);
+                y += 24;
+                if (y > r.y + r.height - 8) {
+                    break;
+                }
             }
+            RestoreDC(drawable, saved);
         }
     }
 
-    HBRUSH dividerBrush = CreateSolidBrush(rgb(theme.border));
-    for (const auto& divider : submenuColumnDividers()) {
-        RECT line{divider.x, divider.y, divider.x + divider.width, divider.y + divider.height};
-        FillRect(drawable, &line, dividerBrush);
-    }
-    DeleteObject(dividerBrush);
-    for (const auto& child : children())
-        if (child && child->visible()) child->draw(d, drawable, gc, theme);
-    RestoreDC(drawable, saved);
     drawHintPopup(d, drawable, gc, theme);
 }
 
 void Neu_PopWindowMenu::handleXEvent(XEvent& ev)
 {
-    if (!visible_ || !enabled_) {
+    if (!visible_) {
         return;
     }
 
-    if (ev.message == WM_MOUSELEAVE || ev.message == WM_CANCELMODE) {
-        hoveredCategory_ = highlightedItem_ = -1;
-        requestRedraw();
-    }
-    if (ev.message == WM_MOUSEMOVE) {
+    const bool mouseRelease = ev.message == WM_LBUTTONUP || ev.message == WM_LBUTTONDOWN;
+    if (mouseRelease && contains(ev.x, ev.y)) {
         const Neu_Rect r = bounds();
         const int sidebarWidth = neuMaxIntWin32(1, neuMinIntWin32(180, r.width / 3));
-        int category = -1, item = -1;
-        if (contains(ev.x, ev.y) && ev.x >= r.x + 8 && ev.x < r.x + sidebarWidth - 8 && ev.y >= r.y + 10) {
-            const int row = (ev.y - r.y - 10) / 24;
-            if (row < static_cast<int>(categories_.size())) category = row;
-        }
-        if (category >= 0) selectedCategory_ = category;
-        else if (contains(ev.x, ev.y)) {
-            for (size_t index = 0; index < submenuItemCount(); ++index) {
-                const auto b = submenuItemBounds(index);
-                if (ev.x >= b.x && ev.x < b.x + b.width && ev.y >= b.y && ev.y < b.y + b.height) {
-                    item = static_cast<int>(index);
-                    break;
-                }
+        if (ev.x >= r.x && ev.x < r.x + sidebarWidth) {
+            const int row = (ev.y - (r.y + 10)) / 24;
+            if (row >= 0 && row < static_cast<int>(categories_.size())) {
+                selectedCategory_ = row;
+                requestRedraw();
+                return;
             }
-        }
-        if (hoveredCategory_ != category || highlightedItem_ != item) {
-            hoveredCategory_ = category;
-            highlightedItem_ = item;
-            requestRedraw();
-        }
-    }
-    // Clicking a category does not navigate or trigger the menu callback.
-    if ((ev.message == WM_LBUTTONDOWN || ev.message == WM_LBUTTONUP) && contains(ev.x, ev.y)) {
-        const auto r = bounds();
-        if (ev.x < r.x + std::max(1, std::min(180, r.width / 3))) {
-            pressed_ = false;
-            return;
         }
     }
 
@@ -3999,6 +3782,8 @@ void Neu_ScrollBar::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& 
 
 void Neu_ScrollBar::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){dragging_=false;Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
     if ((ev.message == WM_LBUTTONDOWN || ev.message == WM_MOUSEMOVE) && (dragging_ || contains(ev.x, ev.y))) {
         Neu_Rect r = bounds();
         const int coordinate = vertical_ ? ev.y - r.y : ev.x - r.x;
@@ -4024,8 +3809,8 @@ void Neu_ScrollWindow::add(std::shared_ptr<Neu_Control> child)
     Neu_Layout childLayout = child->layout();
     const Neu_Rect r = bounds();
     if (childLayout.left >= r.x && childLayout.top >= r.y) {
-        childLayout.left -= r.x;
-        childLayout.top -= r.y;
+        childLayout.left = detail::contentCoordinate(childLayout.left,r.x);
+        childLayout.top = detail::contentCoordinate(childLayout.top,r.y);
         child->setLayout(childLayout);
     }
     Neu_Placement::add(child);
@@ -4050,12 +3835,12 @@ void Neu_ScrollWindow::draw(Display* d, Drawable drawable, GC gc, const Neu_Them
         if (child && child->visible()) {
             Neu_Layout original = child->layout();
             Neu_Layout shifted = original;
-            shifted.left = viewportLeft + original.left - scrollX();
-            shifted.top = viewportTop + original.top - scrollY();
+            shifted.left = boundedCoordinate(int64_t(viewportLeft) + original.left - scrollX());
+            shifted.top = boundedCoordinate(int64_t(viewportTop) + original.top - scrollY());
             child->setLayout(shifted);
             Neu_Rect cr = child->bounds();
-            const bool intersects = cr.x + cr.width >= viewportLeft
-                                    && cr.y + cr.height >= viewportTop
+            const bool intersects = int64_t(cr.x) + cr.width >= viewportLeft
+                                    && int64_t(cr.y) + cr.height >= viewportTop
                                     && cr.x <= viewportRight
                                     && cr.y <= viewportBottom;
             if (intersects) {
@@ -4064,8 +3849,8 @@ void Neu_ScrollWindow::draw(Display* d, Drawable drawable, GC gc, const Neu_Them
                 child->draw(d, drawable, gc, theme);
                 RestoreDC(drawable, childSaved);
             }
-            maxRight = std::max(maxRight, original.left + original.width + 20);
-            maxBottom = std::max(maxBottom, original.top + original.height + 20);
+            maxRight = std::max(maxRight, boundedCoordinate(int64_t(original.left) + original.width + 20));
+            maxBottom = std::max(maxBottom, boundedCoordinate(int64_t(original.top) + original.height + 20));
             child->setLayout(original);
         }
     }
@@ -4078,6 +3863,8 @@ void Neu_ScrollWindow::draw(Display* d, Drawable drawable, GC gc, const Neu_Them
 
 void Neu_ScrollWindow::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
     const bool inside = contains(ev.x, ev.y);
     Neu_Control::handleXEvent(ev);
     if (!inside || activeScrollDrag_ != 0 || ev.message == WM_MOUSEWHEEL || ev.message == WM_MOUSEHWHEEL) {
@@ -4096,8 +3883,8 @@ void Neu_ScrollWindow::handleXEvent(XEvent& ev)
 
     XEvent adjusted = ev;
     if (ev.message == WM_MOUSEMOVE || ev.message == WM_LBUTTONDOWN || ev.message == WM_LBUTTONUP) {
-        adjusted.x = ev.x - viewportLeft + scrollX();
-        adjusted.y = ev.y - viewportTop + scrollY();
+        adjusted.x = boundedCoordinate(int64_t(ev.x)-viewportLeft+scrollX());
+        adjusted.y = boundedCoordinate(int64_t(ev.y)-viewportTop+scrollY());
         for (auto it = children().rbegin(); it != children().rend(); ++it) {
             auto& child = *it;
             if (child && child->visible() && child->enabled() && child->contains(adjusted.x, adjusted.y)) {
@@ -4553,6 +4340,8 @@ void Neu_RichTextCode::draw(Display* d, Drawable drawable, GC gc, const Neu_Them
 
 void Neu_RichTextCode::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){Neu_Textbox::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_) return;
     if (readOnly_) {
         Neu_Control::handleXEvent(ev);
         return;
@@ -4646,7 +4435,7 @@ void Neu_RichTextCode::handleXEvent(XEvent& ev)
         return;
     }
 
-    if (focused_ && ev.message == WM_CHAR && ev.wParam == L'\b') {
+    if (editEligible(*this) && ev.message == WM_CHAR && ev.wParam == L'\b') {
         if (hasSelection()) {
             deleteSelection();
             requestRedraw();
@@ -4701,183 +4490,42 @@ void Neu_RichTextCode::handleXEvent(XEvent& ev)
     Neu_Multilinetextbox::handleXEvent(ev);
 }
 
-namespace {
-struct ProgressPoint { double x, y; };
-using ProgressContour = std::vector<ProgressPoint>;
-constexpr double progressGap = 6.0;
-constexpr int progressThickness = 10; // Previously 5 pixels.
-constexpr double progressOuterInset = 1.0 + progressGap; // One-pixel themed border.
-
-static double progressArea(const ProgressContour& points)
-{
-    double area = 0;
-    for (size_t i = 0; i < points.size(); ++i) {
-        const auto a = points[i], b = points[(i+1)%points.size()];
-        area += a.x*b.y - b.x*a.y;
-    }
-    return area;
-}
-
-// Use the very same path as the themed button, including its corner choices.
-static ProgressContour progressContour(HDC dc, const Neu_Rect& r, int radius)
-{
-    beginThemedRectPathWin32(dc, r, radius);
-    if (!FlattenPath(dc)) { AbortPath(dc); return {}; }
-    const int count = GetPath(dc, nullptr, nullptr, 0);
-    if (count <= 0) { AbortPath(dc); return {}; }
-    std::vector<POINT> points(static_cast<size_t>(count));
-    std::vector<BYTE> types(static_cast<size_t>(count));
-    GetPath(dc, points.data(), types.data(), count);
-    AbortPath(dc);
-    ProgressContour contour;
-    for (const auto& p : points)
-        if (contour.empty() || contour.back().x != p.x || contour.back().y != p.y)
-            contour.push_back({static_cast<double>(p.x), static_cast<double>(p.y)});
-    if (contour.size() > 1 && contour.front().x == contour.back().x && contour.front().y == contour.back().y)
-        contour.pop_back();
-    if (progressArea(contour) < 0) std::reverse(contour.begin(), contour.end());
-    return contour;
-}
-
-// Intersect inward-offset half planes. This also handles bevels that disappear
-// at a large inset, rather than letting their offset edges cross each other.
-static ProgressContour insetProgressContour(const ProgressContour& original, double inset)
-{
-    auto result = original;
-    for (size_t i = 0; i < original.size() && !result.empty(); ++i) {
-        const auto a = original[i], b = original[(i+1)%original.size()];
-        const double length = std::hypot(b.x-a.x, b.y-a.y);
-        if (length < 1e-8) continue;
-        const double nx = -(b.y-a.y)/length, ny = (b.x-a.x)/length;
-        auto distance = [&](const ProgressPoint& p) { return nx*(p.x-a.x)+ny*(p.y-a.y)-inset; };
-        ProgressContour clipped;
-        auto previous = result.back(); double pd = distance(previous);
-        for (const auto current : result) {
-            const double cd = distance(current);
-            if ((cd >= -1e-8) != (pd >= -1e-8)) {
-                const double t = pd/(pd-cd);
-                clipped.push_back({previous.x+(current.x-previous.x)*t, previous.y+(current.y-previous.y)*t});
-            }
-            if (cd >= -1e-8) clipped.push_back(current);
-            previous = current; pd = cd;
-        }
-        result = std::move(clipped);
-    }
-    return result;
-}
-
-// Sample parallel offsets at pixel centers. Inclusive span ends keep exactly
-// six clear pixels and ten progress pixels on both opposing straight edges.
-static HRGN progressInsetRegion(const ProgressContour& contour, const Neu_Rect& r, double inset)
-{
-    std::vector<RECT> spans;
-    for (int y = r.y; y <= r.y+r.height; ++y) {
-        double left = r.x, right = r.x+r.width;
-        bool valid = true;
-        for (size_t i=0; i<contour.size(); ++i) {
-            const auto a = contour[i], b = contour[(i+1)%contour.size()];
-            const double length = std::hypot(b.x-a.x, b.y-a.y);
-            if (length < 1e-8) continue;
-            const double nx = -(b.y-a.y)/length, ny = (b.x-a.x)/length;
-            const double threshold = nx*a.x + ny*a.y + inset - ny*y;
-            if (nx > 1e-8) left = std::max(left, threshold/nx);
-            else if (nx < -1e-8) right = std::min(right, threshold/nx);
-            else if (threshold > 1e-8) { valid = false; break; }
-        }
-        const int x1 = static_cast<int>(std::ceil(left-1e-7));
-        const int x2 = static_cast<int>(std::floor(right+1e-7));
-        if (valid && x1 <= x2) spans.push_back(RECT{x1,y,x2+1,y+1});
-    }
-    if (spans.empty()) return CreateRectRgn(0,0,0,0);
-    std::vector<unsigned char> bytes(sizeof(RGNDATAHEADER)+spans.size()*sizeof(RECT));
-    auto* data = reinterpret_cast<RGNDATA*>(bytes.data());
-    data->rdh = RGNDATAHEADER{sizeof(RGNDATAHEADER),RDH_RECTANGLES,static_cast<DWORD>(spans.size()),
-                             static_cast<DWORD>(spans.size()*sizeof(RECT)),
-                             RECT{r.x,r.y,r.x+r.width+1,r.y+r.height+1}};
-    std::memcpy(data->Buffer, spans.data(), spans.size()*sizeof(RECT));
-    return ExtCreateRegion(nullptr, static_cast<DWORD>(bytes.size()), data);
-}
-
-// Start at the middle of the top edge and travel clockwise.
-static ProgressContour progressClockwisePath(ProgressContour contour)
-{
-    if (contour.size() < 3) return {};
-    double top = contour.front().y;
-    for (const auto p : contour) top = std::min(top, p.y);
-    for (size_t i=0; i<contour.size(); ++i) {
-        const auto a=contour[i], b=contour[(i+1)%contour.size()];
-        if (std::abs(a.y-top)<1e-6 && std::abs(b.y-top)<1e-6 && b.x>a.x) {
-            ProgressContour path{{(a.x+b.x)/2,top}};
-            for (size_t j=1; j<=contour.size(); ++j) path.push_back(contour[(i+j)%contour.size()]);
-            path.push_back(path.front());
-            return path;
-        }
-    }
-    return {}; // An undersized control cannot accommodate the full-width ring.
-}
-} // namespace
-
 void Neu_ProgressSquare::setProgress(float progress)
 {
-    progress_ = std::isnan(progress) ? 0.0f : std::max(0.0f, std::min(1.0f, progress));
+    progress_ = std::max(0.0f, std::min(1.0f, progress));
     requestRedraw();
 }
 
 void Neu_ProgressSquare::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
 {
-    Neu_SetCurrentDrawingTheme(theme);
     Neu_Control::draw(d, drawable, gc, theme);
-    const auto r = bounds();
-    if (!drawable || r.width <= 0 || r.height <= 0) return;
-    const auto contour = progressContour(drawable, r, theme.radius);
-    if (contour.size() < 3) return;
-    const auto center = progressClockwisePath(insetProgressContour(contour, progressOuterInset + progressThickness/2.0));
-    const auto inside = insetProgressContour(contour, progressOuterInset + progressThickness);
-    // Never shrink the gap or stroke to squeeze them into a tiny control.
-    if (center.empty() || inside.size() < 3 || progressArea(inside) < 1) return;
-    HRGN outer = progressInsetRegion(contour, r, progressOuterInset);
-    HRGN inner = progressInsetRegion(contour, r, progressOuterInset + progressThickness);
-    if (!outer || !inner) { if (outer) DeleteObject(outer); if (inner) DeleteObject(inner); return; }
-    HRGN ring = CreateRectRgn(0,0,0,0);
-    CombineRgn(ring, outer, inner, RGN_DIFF);
-    const int saved = SaveDC(drawable);
-    ExtSelectClipRgn(drawable, ring, RGN_AND);
-    if (progress_ >= 1.0f) {
-        HBRUSH brush = CreateSolidBrush(rgb(theme.accent));
-        FillRgn(drawable, ring, brush);
-        DeleteObject(brush);
-    } else if (progress_ > 0) {
-        double perimeter = 0;
-        for (size_t i=1; i<center.size(); ++i) perimeter += std::hypot(center[i].x-center[i-1].x, center[i].y-center[i-1].y);
-        double remaining = perimeter*progress_;
-        LOGBRUSH brush{BS_SOLID,rgb(theme.accent),0};
-        // The region fixes the final ten-pixel width. One-pixel oversampling
-        // on each side avoids holes from rounding the center path to GDI points.
-        HPEN pen = ExtCreatePen(PS_GEOMETRIC|PS_SOLID|PS_JOIN_MITER|PS_ENDCAP_FLAT,progressThickness+2,&brush,0,nullptr);
-        auto oldPen = SelectObject(drawable,pen);
-        BeginPath(drawable);
-        MoveToEx(drawable,static_cast<int>(std::lround(center[0].x)),static_cast<int>(std::lround(center[0].y)),nullptr);
-        for (size_t i=1; i<center.size() && remaining>0; ++i) {
-            const auto a=center[i-1], b=center[i];
-            const double length=std::hypot(b.x-a.x,b.y-a.y);
-            if (length<1e-8) continue;
-            const double fraction=std::min(1.0,remaining/length);
-            LineTo(drawable,static_cast<int>(std::lround(a.x+(b.x-a.x)*fraction)),static_cast<int>(std::lround(a.y+(b.y-a.y)*fraction)));
-            remaining-=std::min(remaining,length);
-        }
-        EndPath(drawable); StrokePath(drawable);
-        SelectObject(drawable,oldPen); DeleteObject(pen);
-    }
-    RestoreDC(drawable,saved);
-    const int textSaved=SaveDC(drawable);
-    ExtSelectClipRgn(drawable,inner,RGN_AND);
-    RECT text{r.x+17,r.y+17,r.x+r.width-17,r.y+r.height-17};
-    auto oldFont=SelectObject(drawable,uiFont());
-    SetBkMode(drawable,TRANSPARENT); SetTextColor(drawable,rgb(theme.text));
-    const auto label=toWide(std::to_string(static_cast<int>(progress_*100.0f))+"%");
-    DrawTextW(drawable,label.c_str(),-1,&text,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
-    SelectObject(drawable,oldFont); RestoreDC(drawable,textSaved);
-    DeleteObject(ring); DeleteObject(inner); DeleteObject(outer);
+    Neu_Rect r = bounds();
+    const int side = std::max(8, std::min(r.width, r.height) - 18);
+    const int x = r.x + (r.width - side) / 2;
+    const int y = r.y + (r.height - side) / 2;
+    const int cx = x + side / 2;
+    const int perimeter = side / 2 + side + side + side + side / 2;
+    int remaining = static_cast<int>(perimeter * progress_);
+    HPEN pen = CreatePen(PS_SOLID, 5, rgb(progress_ > 0.85f ? Neu_Color{255, 215, 60, 255} : theme.accent));
+    HGDIOBJ old = SelectObject(drawable, pen);
+    auto drawPart = [&](int x1, int y1, int x2, int y2) {
+        if (remaining <= 0) return;
+        int len = std::max(std::abs(x2 - x1), std::abs(y2 - y1));
+        int used = std::min(remaining, len);
+        int ex = x1 + (len ? (x2 - x1) * used / len : 0);
+        int ey = y1 + (len ? (y2 - y1) * used / len : 0);
+        MoveToEx(drawable, x1, y1, nullptr);
+        LineTo(drawable, ex, ey);
+        remaining -= used;
+    };
+    drawPart(cx, y, x + side, y);
+    drawPart(x + side, y, x + side, y + side);
+    drawPart(x + side, y + side, x, y + side);
+    drawPart(x, y + side, x, y);
+    drawPart(x, y, cx, y);
+    SelectObject(drawable, old);
+    DeleteObject(pen);
+    drawText(d, drawable, gc, theme, std::to_string(static_cast<int>(progress_ * 100.0f)) + "%", x + side / 2 - 16, y + side / 2 - 8);
 }
 
 void Neu_ImageView::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
@@ -4998,15 +4646,11 @@ static void drawPlainTextWin(HDC hdc,
     IntersectClipRect(hdc, clip.left, clip.top, clip.right, clip.bottom);
     SetBkMode(hdc, TRANSPARENT);
     SetTextColor(hdc, color);
-    HFONT font = createTextFont(false, false, underline, false, false, 0);
-    HGDIOBJ oldFont = SelectObject(hdc, font ? font : uiFont());
+    auto font = detail::acquireTextFont(false, false, underline, false, false, 0);
+    detail::SelectedFont selectedFont(hdc, font, font ? nullptr : uiFont());
     const std::string visible = truncateApproxWin(text, clip.right - clip.left);
     std::wstring w = toWide(visible);
     ExtTextOutW(hdc, clip.left, clip.top, ETO_CLIPPED, &clip, w.c_str(), static_cast<UINT>(w.size()), nullptr);
-    SelectObject(hdc, oldFont);
-    if (font) {
-        DeleteObject(font);
-    }
     (void)theme;
     RestoreDC(hdc, saved);
 }
@@ -5057,12 +4701,13 @@ void Neu_CheckBox::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& t
 
 void Neu_CheckBox::handleXEvent(XEvent& ev)
 {
-    Neu_Control::handleXEvent(ev);
-    if (ev.message == WM_LBUTTONUP && contains(ev.x, ev.y)) {
-        checked_ = !checked_;
-        invokeClick();
-        requestRedraw();
+    if(ev.message==WM_CANCELMODE){Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
+    if(ev.message==WM_LBUTTONUP){
+        const bool activate=pressed_ && contains(ev.x,ev.y);pressed_=false;
+        if(activate){checked_=!checked_;invokeClick();requestRedraw();}return;
     }
+    Neu_Control::handleXEvent(ev);
 }
 
 void Neu_RadioButton::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
@@ -5190,6 +4835,8 @@ void Neu_Slider::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& the
 
 void Neu_Slider::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){dragging_=false;Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
     Neu_Control::handleXEvent(ev);
     if (ev.message == WM_LBUTTONDOWN && contains(ev.x, ev.y)) {
         dragging_ = true;
@@ -5227,15 +4874,18 @@ void Neu_Spinner::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& th
 
 void Neu_Spinner::handleXEvent(XEvent& ev)
 {
-    Neu_Control::handleXEvent(ev);
-    if (ev.message == WM_LBUTTONUP && contains(ev.x, ev.y)) {
-        Neu_Rect r = bounds();
-        if (ev.x >= r.x + r.width - 24) {
-            setValue(value_ + (ev.y < r.y + r.height / 2 ? 1 : -1));
-            invokeTextChanged();
-            invokeClick();
+    if(ev.message==WM_CANCELMODE){Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
+    if(ev.message==WM_LBUTTONUP){
+        const bool activate=pressed_ && contains(ev.x,ev.y);pressed_=false;
+        const auto r=bounds();
+        if(activate && ev.x>=r.x+r.width-24){
+            setValue(boundedCoordinate(int64_t(value_)+(ev.y<r.y+r.height/2?1:-1)));
+            invokeClick();requestRedraw();
         }
+        return;
     }
+    Neu_Control::handleXEvent(ev);
 }
 
 void Neu_GroupBox::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
@@ -5286,10 +4936,8 @@ void Neu_LinkLabel::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& 
 
 void Neu_LinkLabel::handleXEvent(XEvent& ev)
 {
+    // The Win32 base already emits a click for a completed primary gesture.
     Neu_Control::handleXEvent(ev);
-    if (ev.message == WM_LBUTTONUP && contains(ev.x, ev.y)) {
-        invokeClick();
-    }
 }
 
 void Neu_ToolBar::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme)
@@ -5537,6 +5185,8 @@ void Neu_Splitter::draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& t
 
 void Neu_Splitter::handleXEvent(XEvent& ev)
 {
+    if(ev.message==WM_CANCELMODE){dragging_=false;Neu_Control::handleXEvent(ev);return;}
+    if(!enabled_ || !visible_)return;
     Neu_Rect r = bounds();
     const int sash = std::max(3, sashSize_);
     const int halfSash = std::max(1, sash / 2);
@@ -5582,6 +5232,124 @@ void Neu_Splitter::handleXEvent(XEvent& ev)
 
 
 
+namespace {
+struct InputState { bool cancelledRelease=false; };
+thread_local bool inputStatesAlive=true;
+struct InputStates {
+    std::map<const Neu_Window*,InputState> entries;
+    ~InputStates(){inputStatesAlive=false;}
+};
+thread_local InputStates inputStates;
+void cancelTree(Neu_Control* c) {
+    if(!c)return;
+    std::vector<std::shared_ptr<Neu_Control>> children;
+    if(auto* p=dynamic_cast<Neu_Placement*>(c))children=p->children();
+    XEvent cancel{};cancel.message=WM_CANCELMODE;c->handleXEvent(cancel);
+    for(const auto& child:children)cancelTree(child.get());
+}
+void cancelCapture(const Neu_Window* owner,Neu_Control*& capture) {
+    auto* previous=capture;capture=nullptr;
+    if(previous){
+        if(inputStatesAlive)inputStates.entries[owner].cancelledRelease=true;
+        cancelTree(previous);
+    }
+    if(owner->xid() && GetCapture()==owner->xid())ReleaseCapture();
+}
+struct PointerLocation { int x, y; bool inViewports = true; };
+
+bool inViewport(const Neu_ScrollWindow& scroll, int x, int y)
+{
+    const auto r = scroll.bounds();
+    const int64_t left = int64_t(r.x) + 4, top = int64_t(r.y) + 4;
+    return x >= left && y >= top
+        && x < left + std::max(1, r.width - 18)
+        && y < top + std::max(1, r.height - 18);
+}
+
+PointerLocation contentLocation(const Neu_ScrollWindow& scroll, PointerLocation p)
+{
+    const auto r = scroll.bounds();
+    p.inViewports = p.inViewports && inViewport(scroll, p.x, p.y);
+    auto coordinate = [](int64_t n) {
+        return int(std::clamp<int64_t>(n, std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
+    };
+    p.x = coordinate(int64_t(p.x) - r.x - 4 + scroll.scrollX());
+    p.y = coordinate(int64_t(p.y) - r.y - 4 + scroll.scrollY());
+    return p;
+}
+
+Neu_Control* hitOne(const std::shared_ptr<Neu_Control>& control, int x, int y,
+                    bool stopAtScroll)
+{
+    if (!control || !control->visible() || !control->enabled() || !control->contains(x, y)) return nullptr;
+    if (auto scroll = dynamic_cast<Neu_ScrollWindow*>(control.get())) {
+        if (stopAtScroll || !inViewport(*scroll, x, y)) return scroll;
+        const auto local = contentLocation(*scroll, {x, y});
+        const auto& children = scroll->children();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+            if (auto hit = hitOne(*it, local.x, local.y, false)) return hit;
+        return scroll;
+    }
+    if (auto placement = dynamic_cast<Neu_Placement*>(control.get())) {
+        const auto& children = placement->children();
+        for (auto it = children.rbegin(); it != children.rend(); ++it)
+            if (auto hit = hitOne(*it, x, y, stopAtScroll)) return hit;
+    }
+    return control.get();
+}
+
+Neu_Control* controlAt(const std::vector<std::shared_ptr<Neu_Control>>& controls,
+                      int x, int y, bool stopAtScroll = false)
+{
+    for (auto it = controls.rbegin(); it != controls.rend(); ++it)
+        if (auto hit = hitOne(*it, x, y, stopAtScroll)) return hit;
+    return nullptr;
+}
+
+bool locateTarget(const std::vector<std::shared_ptr<Neu_Control>>& controls,
+                  const Neu_Control* target, PointerLocation& point)
+{
+    for (const auto& control : controls) {
+        if (!control) continue;
+        if (control.get() == target) return true;
+        if (auto placement = dynamic_cast<Neu_Placement*>(control.get())) {
+            auto local = point;
+            if (auto scroll = dynamic_cast<Neu_ScrollWindow*>(placement))
+                local = contentLocation(*scroll, local);
+            if (locateTarget(placement->children(), target, local)) { point = local; return true; }
+        }
+    }
+    return false;
+}
+
+void dispatchPointer(const std::vector<std::shared_ptr<Neu_Control>>& controls,
+                     Neu_Control* target, const XEvent& source)
+{
+    if (!target) return;
+    PointerLocation point{source.x,
+                          source.y};
+    if (!locateTarget(controls, target, point)) return;
+    XEvent adjusted = source;
+    adjusted.x=point.x;adjusted.y=point.y;
+    target->handleXEvent(adjusted);
+}
+
+// A focused descendant is eligible only while its entire registered path is.
+bool focusEligible(const std::vector<std::shared_ptr<Neu_Control>>& controls,
+                   const Neu_Control* target)
+{
+    for (const auto& control : controls) {
+        if (!control || !control->visible() || !control->enabled()) continue;
+        if (control.get() == target) return true;
+        if (auto placement = dynamic_cast<Neu_Placement*>(control.get())) {
+            if (focusEligible(placement->children(), target)) return true;
+        }
+    }
+    return false;
+}
+
+}
+
 Neu_Window::Neu_Window(Neu_Application& app, int width, int height, const std::string& title)
     : app_(app),
       display_(nullptr),
@@ -5591,282 +5359,18 @@ Neu_Window::Neu_Window(Neu_Application& app, int width, int height, const std::s
       theme_(Neu_Theme::MaterialDark())
 {
     Neu_ApplyThemeRenderingOptions(theme_);
-    menuCloseButton_.setText("Close Menu");
-    menuCloseButton_.setTextAlignment(Neu_TextAlignment::Center);
-    menuCloseButton_.setParent(this);
 }
 
 Neu_Window::~Neu_Window()
 {
     close();
-    if (neutrinoMenu_) neutrinoMenu_->setParent(nullptr);
-}
-
-bool Neu_Window::setNeutrinoMenu(std::shared_ptr<Neu_PopWindowMenu> menu)
-{
-    if (menu && (!window_ || app_.mainWindow() != this ||
-                 (menu->parent() && menu->parent() != this) ||
-                 std::find(controls_.begin(), controls_.end(), menu) != controls_.end())) return false;
-    closeNeutrinoMenu();
-    if (neutrinoMenu_) neutrinoMenu_->setParent(nullptr);
-    neutrinoMenu_ = std::move(menu);
-    if (neutrinoMenu_) {
-        neutrinoMenu_->setParent(this);
-        neutrinoMenu_->hide();
-        layoutNeutrinoMenu();
-    }
-    requestRedraw();
-    return true;
-}
-
-void Neu_Window::setWideBarReferenceHeight(int)
-{
-    // Retained for source compatibility; sizing now follows the menu font only.
-}
-
-int Neu_Window::wideBarHeight() const
-{
-    LOGFONTW font{};
-    const int fontHeight = GetObjectW(uiFont(), sizeof(font), &font) ? std::abs(font.lfHeight) : 16;
-    return 3 * std::max(1, fontHeight);
-}
-
-Neu_Rect Neu_Window::neutrinoMenuCloseBounds() const
-{
-    const int strip = std::min(height_, wideBarHeight());
-    if (menuUseNormalCloseButton_) {
-        const int width = std::max(1, std::min(120, width_ - 24));
-        const int height = std::max(1, std::min(32, strip - 12));
-        return {std::max(0, width_ - width - 12), std::max(0, (strip - height) / 2), width, height};
-    }
-    const int diameter = std::max(1, std::min(16, std::min(width_, strip) - 8));
-    return {std::max(0, width_ - diameter - 12), std::max(0, (strip - diameter) / 2), diameter, diameter};
-}
-
-void Neu_Window::setNeutrinoMenuUseNormalCloseButton(bool enabled)
-{
-    if (menuUseNormalCloseButton_ == enabled) return;
-    menuUseNormalCloseButton_ = enabled;
-    menuClosePressed_ = false;
-    XEvent cancel{};
-    cancel.message = WM_CANCELMODE;
-    menuCloseButton_.handleXEvent(cancel);
-    layoutNeutrinoMenu();
-    requestRedraw();
-}
-
-void Neu_Window::layoutNeutrinoMenu()
-{
-    const auto r = neutrinoMenuCloseBounds();
-    menuCloseButton_.setLayout(Neu_Layout{r.x, r.y, r.width, r.height});
-    if (neutrinoMenu_)
-        neutrinoMenu_->setLayout(Neu_Layout{0, wideBarHeight(), width_, std::max(1, height_ - wideBarHeight())});
-}
-
-void Neu_Window::openNeutrinoMenu()
-{
-    if (!neutrinoMenu_ || !window_ || app_.mainWindow() != this) return;
-    XEvent cancel{};
-    cancel.message = WM_CANCELMODE;
-    if (!menuSessionActive_) {
-        menuPreviousFocus_ = focusedControl_;
-        if (auto combo = dynamic_cast<Neu_ComboBox*>(focusedControl_)) combo->closeDropDown();
-        if (captureControl_) captureControl_->handleXEvent(cancel);
-        if (hoveredControl_) hoveredControl_->handleXEvent(cancel);
-        captureControl_ = nullptr;
-        hoveredControl_ = nullptr;
-        if (GetCapture() == window_) ReleaseCapture();
-        setFocusedControl(nullptr);
-        menuSessionActive_ = true;
-    }
-    wideBarPressed_ = false;
-    menuClosePressed_ = false;
-    menuCloseButton_.handleXEvent(cancel);
-    layoutNeutrinoMenu();
-    neutrinoMenu_->show();
-    requestRedraw();
-}
-
-void Neu_Window::finishNeutrinoMenuSession()
-{
-    if (!menuSessionActive_) return;
-    XEvent cancel{};
-    cancel.message = WM_CANCELMODE;
-    menuCloseButton_.handleXEvent(cancel);
-    if (captureControl_) captureControl_->handleXEvent(cancel);
-    if (hoveredControl_) hoveredControl_->handleXEvent(cancel);
-    captureControl_ = nullptr;
-    hoveredControl_ = nullptr;
-    menuClosePressed_ = false;
-    if (GetCapture() == window_) ReleaseCapture();
-    setFocusedControl(nullptr);
-    if (menuPreviousFocus_ && menuPreviousFocus_->visible() && menuPreviousFocus_->enabled())
-        setFocusedControl(menuPreviousFocus_);
-    menuPreviousFocus_ = nullptr;
-    menuSessionActive_ = false;
-}
-
-void Neu_Window::closeNeutrinoMenu()
-{
-    if (neutrinoMenu_) neutrinoMenu_->hide();
-    finishNeutrinoMenuSession();
-    wideBarPressed_ = false;
-    requestRedraw();
-}
-
-void Neu_Window::drawNeutrinoMenu(Drawable target)
-{
-    if (!neutrinoMenu_) return;
-    if (neutrinoMenuOpen() && !menuSessionActive_) openNeutrinoMenu();
-    if (!neutrinoMenuOpen()) finishNeutrinoMenuSession();
-    layoutNeutrinoMenu();
-    const bool open = neutrinoMenuOpen();
-    RECT area{0, 0, width_, open ? height_ : std::min(height_, wideBarHeight())};
-    HBRUSH background = CreateSolidBrush(rgb(open ? theme_.background : theme_.glass));
-    FillRect(target, &area, background);
-    DeleteObject(background);
-    if (open) {
-        int saved = SaveDC(target);
-        IntersectClipRect(target, 0, wideBarHeight(), width_, height_);
-        neutrinoMenu_->draw(nullptr, target, target, theme_);
-        RestoreDC(target, saved);
-        const auto r = neutrinoMenuCloseBounds();
-        if (menuUseNormalCloseButton_) {
-            menuCloseButton_.draw(nullptr, target, target, theme_);
-        } else {
-            HBRUSH red = CreateSolidBrush(RGB(220, 35, 45));
-            auto oldBrush = SelectObject(target, red);
-            auto oldPen = SelectObject(target, GetStockObject(NULL_PEN));
-            Ellipse(target, r.x, r.y, r.x + r.width, r.y + r.height);
-            SelectObject(target, oldBrush);
-            SelectObject(target, oldPen);
-            DeleteObject(red);
-            HPEN white = CreatePen(PS_SOLID, 1, RGB(255, 255, 255));
-            oldPen = SelectObject(target, white);
-            const int inset = std::max(1, r.width / 3);
-            MoveToEx(target, r.x + inset, r.y + inset, nullptr);
-            LineTo(target, r.x + r.width - inset, r.y + r.height - inset);
-            MoveToEx(target, r.x + r.width - inset, r.y + inset, nullptr);
-            LineTo(target, r.x + inset, r.y + r.height - inset);
-            SelectObject(target, oldPen);
-            DeleteObject(white);
-        }
-    }
-    RECT title{16, 0, std::max(16, open ? neutrinoMenuCloseBounds().x - 8 : width_ - 16), std::min(height_, wideBarHeight())};
-    auto oldFont = SelectObject(target, uiFont());
-    SetBkMode(target, TRANSPARENT);
-    SetTextColor(target, rgb(theme_.text));
-    DrawTextW(target, open ? L"Neutrino Menu" : L"Neutrino Menu  —  click to open", -1, &title,
-              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-    SelectObject(target, oldFont);
-}
-
-bool Neu_Window::handleNeutrinoMenuEvent(XEvent& ev)
-{
-    if (!neutrinoMenu_) return false;
-    // A menu command may replace or remove its own overlay.
-    const auto keepMenuAlive = neutrinoMenu_;
-    if (neutrinoMenuOpen() && !menuSessionActive_) openNeutrinoMenu();
-    if (!neutrinoMenuOpen()) finishNeutrinoMenuSession();
-    layoutNeutrinoMenu();
-    if (ev.message == WM_CANCELMODE || ev.message == WM_CAPTURECHANGED) {
-        wideBarPressed_ = menuClosePressed_ = false;
-        menuCloseButton_.handleXEvent(ev);
-        if (captureControl_) captureControl_->handleXEvent(ev);
-        captureControl_ = nullptr;
-        return true;
-    }
-    const bool inBar = ev.x >= 0 && ev.x < width_ && ev.y >= 0 && ev.y < std::min(height_, wideBarHeight());
-    if (!neutrinoMenuOpen()) {
-        if (inBar && captureControl_ && ev.message == WM_LBUTTONUP) {
-            XEvent cancel{};
-            cancel.message = WM_CANCELMODE;
-            captureControl_->handleXEvent(cancel);
-            captureControl_ = nullptr;
-            if (GetCapture() == window_) ReleaseCapture();
-            return true;
-        }
-        if (ev.message == WM_LBUTTONDOWN && inBar) {
-            SetFocus(window_);
-            wideBarPressed_ = true;
-            SetCapture(window_);
-            return true;
-        }
-        if (ev.message == WM_LBUTTONUP && wideBarPressed_) {
-            const bool activate = inBar;
-            wideBarPressed_ = false;
-            if (GetCapture() == window_) ReleaseCapture();
-            if (activate) openNeutrinoMenu();
-            return true;
-        }
-        // The bar owns its strip, including hover and wheel events.
-        if (inBar && !captureControl_ && (ev.message == WM_MOUSEMOVE || ev.message == WM_MOUSEWHEEL ||
-                      ev.message == WM_MOUSEHWHEEL || ev.message == WM_LBUTTONUP)) {
-            if (hoveredControl_) {
-                XEvent leave = ev;
-                leave.message = WM_MOUSELEAVE;
-                hoveredControl_->handleXEvent(leave);
-                hoveredControl_ = nullptr;
-            }
-            return true;
-        }
-        return false;
-    }
-    const auto r = neutrinoMenuCloseBounds();
-    const double dx = ev.x - (r.x + r.width / 2.0);
-    const double dy = ev.y - (r.y + r.height / 2.0);
-    const bool inClose = menuUseNormalCloseButton_
-        ? (ev.x >= r.x && ev.x < r.x + r.width && ev.y >= r.y && ev.y < r.y + r.height)
-        : dx * dx + dy * dy <= r.width * r.width / 4.0;
-    if (menuUseNormalCloseButton_) {
-        if (ev.message == WM_MOUSEMOVE || ev.message == WM_LBUTTONDOWN || ev.message == WM_LBUTTONUP || ev.message == WM_MOUSELEAVE)
-            menuCloseButton_.handleXEvent(ev);
-    }
-    if (ev.message == WM_KEYDOWN && ev.wParam == VK_ESCAPE) {
-        closeNeutrinoMenu();
-        return true;
-    }
-    if (ev.message == WM_LBUTTONDOWN) {
-        SetFocus(window_);
-        menuClosePressed_ = inClose;
-        captureControl_ = inBar ? nullptr : hitTest(ev.x, ev.y);
-        setFocusedControl(captureControl_);
-        SetCapture(window_);
-        if (captureControl_) captureControl_->handleXEvent(ev);
-    } else if (ev.message == WM_LBUTTONUP) {
-        const bool close = menuClosePressed_ && inClose;
-        Neu_Control* target = captureControl_;
-        captureControl_ = nullptr;
-        menuClosePressed_ = false;
-        if (GetCapture() == window_) ReleaseCapture();
-        if (close) closeNeutrinoMenu();
-        else if (target) target->handleXEvent(ev);
-    } else if (ev.message == WM_KEYDOWN || ev.message == WM_CHAR) {
-        if (focusedControl_ && focusedControl_->visible() && focusedControl_->enabled()) focusedControl_->handleXEvent(ev);
-    } else if (ev.message == WM_MOUSELEAVE) {
-        if (hoveredControl_) hoveredControl_->handleXEvent(ev);
-        hoveredControl_ = nullptr;
-    } else if (ev.message == WM_MOUSEMOVE || ev.message == WM_MOUSEWHEEL || ev.message == WM_MOUSEHWHEEL) {
-        if (ev.message == WM_MOUSEMOVE) {
-            TRACKMOUSEEVENT track{sizeof(TRACKMOUSEEVENT), TME_LEAVE, window_, 0};
-            TrackMouseEvent(&track);
-        }
-        Neu_Control* target = captureControl_ ? captureControl_ : (inBar ? nullptr : hitTest(ev.x, ev.y));
-        if (hoveredControl_ && hoveredControl_ != target) {
-            XEvent leave = ev;
-            leave.message = WM_MOUSELEAVE;
-            hoveredControl_->handleXEvent(leave);
-        }
-        hoveredControl_ = target;
-        if (target) target->handleXEvent(ev);
-    }
-    // Consume every other input event while the menu overlays the content.
-    if (!neutrinoMenuOpen()) finishNeutrinoMenuSession();
-    return true;
 }
 
 bool Neu_Window::create()
 {
+    if (window_) return true;
+    if(inputStatesAlive)inputStates.entries.erase(this);
+    closing_ = false;
     const DWORD style = WS_OVERLAPPEDWINDOW;
     const DWORD exStyle = WS_EX_APPWINDOW;
     RECT wr{0, 0, width_, height_};
@@ -5900,12 +5404,14 @@ bool Neu_Window::create()
 
 void Neu_Window::show()
 {
+    if(!window_ || closing_)return;
     ShowWindow(window_, SW_SHOW);
     UpdateWindow(window_);
 }
 
 void Neu_Window::releaseBuffers()
 {
+    if(painting_)return;
     if (oldBitmap_ && memoryDc_) {
         SelectObject(memoryDc_, oldBitmap_);
     }
@@ -5929,7 +5435,9 @@ void Neu_Window::close()
     }
 
     closing_ = true;
-    closeNeutrinoMenu();
+    cancelCapture(this,captureControl_);
+    if(inputStatesAlive)inputStates.entries.erase(this);
+    hoveredControl_=nullptr;
     setFocusedControl(nullptr);
     captureControl_ = nullptr;
     releaseBuffers();
@@ -5960,27 +5468,20 @@ void Neu_Window::ensureBuffers()
         return;
     }
 
-    releaseBuffers();
+    painting_=false;releaseBuffers();painting_=true;
     HDC dc = GetDC(window_);
+    if (!dc) return;
     memoryDc_ = CreateCompatibleDC(dc);
-    backBitmap_ = CreateCompatibleBitmap(dc, width_, height_);
-    oldBitmap_ = static_cast<HBITMAP>(SelectObject(memoryDc_, backBitmap_));
+    backBitmap_ = memoryDc_ ? CreateCompatibleBitmap(dc, width_, height_) : nullptr;
+    if (backBitmap_) oldBitmap_ = static_cast<HBITMAP>(SelectObject(memoryDc_, backBitmap_));
     ReleaseDC(window_, dc);
+    if (!memoryDc_ || !backBitmap_ || !oldBitmap_ || oldBitmap_ == HGDI_ERROR) {
+        oldBitmap_ = nullptr;
+        painting_=false;releaseBuffers();painting_=true;
+        return; // paint() falls back to the supplied DC after allocation failure.
+    }
     bufferWidth_ = width_;
     bufferHeight_ = height_;
-}
-
-void Neu_Window::cycleTheme(int direction)
-{
-    if (!direction) return;
-    const auto names = Neu_Theme::BuiltInThemeNames();
-    if (names.empty()) return;
-    const auto current = std::find_if(names.begin(), names.end(), [&](const std::string& name) {
-        return lowerName(name) == lowerName(theme_.name);
-    });
-    int index = current == names.end() ? (direction > 0 ? -1 : 0) : static_cast<int>(current - names.begin());
-    index = (index + (direction > 0 ? 1 : -1) + static_cast<int>(names.size())) % static_cast<int>(names.size());
-    setTheme(Neu_Theme::BuiltInThemeByName(names[static_cast<size_t>(index)]));
 }
 
 void Neu_Window::setTheme(const Neu_Theme& theme)
@@ -5988,7 +5489,6 @@ void Neu_Window::setTheme(const Neu_Theme& theme)
     theme_ = theme;
     Neu_ApplyThemeRenderingOptions(theme_);
     requestRedraw();
-    if (onThemeChanged_) onThemeChanged_(this, themeUserData_);
 }
 
 void Neu_Window::drawScene(Drawable target)
@@ -6000,34 +5500,49 @@ void Neu_Window::drawScene(Drawable target)
     DeleteObject(b);
 
     for (auto& c : controls_) {
+        if(!window_ || closing_)return;
         if (c->visible()) {
+            const int saved = SaveDC(target);
             c->drawShadow(nullptr, target, target, theme_);
+            if (saved) RestoreDC(target, saved);
         }
     }
     for (auto& c : controls_) {
+        if(!window_ || closing_)return;
         if (c->visible()) {
+            const int saved = SaveDC(target);
             c->draw(nullptr, target, target, theme_);
+            if (saved) RestoreDC(target, saved);
         }
     }
     for (auto& c : controls_) {
+        if(!window_ || closing_)return;
         if (c->visible()) {
+            const int saved = SaveDC(target);
             c->drawHintPopup(nullptr, target, target, theme_);
+            if (saved) RestoreDC(target, saved);
         }
     }
-    drawNeutrinoMenu(target);
 }
 
 void Neu_Window::paint(Drawable target)
 {
     Neu_SetCurrentDrawingTheme(theme_);
-    if (!target || width_ <= 0 || height_ <= 0) {
+    if (!target || closing_ || painting_ || width_ <= 0 || height_ <= 0) {
         return;
     }
+    struct PaintingGuard {
+        Neu_Window& owner;
+        explicit PaintingGuard(Neu_Window& value) : owner(value) { owner.painting_=true; }
+        ~PaintingGuard() { owner.painting_=false;if(owner.closing_ || !owner.window_)owner.releaseBuffers(); }
+    } guard(*this);
+    dirty_ = false;
 
     if (multiStageDoubleBuffering_ && g_options.multiStageDoubleBuffering) {
         ensureBuffers();
         if (memoryDc_) {
             drawScene(memoryDc_);
+            if(!window_ || closing_)return;
             BitBlt(target, 0, 0, width_, height_, memoryDc_, 0, 0, SRCCOPY);
             return;
         }
@@ -6041,21 +5556,35 @@ void Neu_Window::redraw()
     if (!window_) {
         return;
     }
-    HDC dc = GetDC(window_);
-    paint(dc);
-    ReleaseDC(window_, dc);
+    if (painting_) return;
+    invalidate();
+    UpdateWindow(window_);
 }
 
 void Neu_Window::invalidate()
 {
-    if (window_) {
+    if (window_ && !closing_ && !painting_) {
+        dirty_ = true;
         InvalidateRect(window_, nullptr, FALSE);
     }
 }
 
 void Neu_Window::requestRedraw()
 {
+    if(!window_ || closing_)return;
+    if(captureControl_ && !focusEligible(controls_,captureControl_))cancelCapture(this,captureControl_);
+    if(focusedControl_ && !focusEligible(controls_,focusedControl_))setFocusedControl(nullptr);
     invalidate();
+}
+
+bool Neu_Window::hasPendingRedraw() const
+{
+    return window_ && !closing_ && dirty_;
+}
+
+void Neu_Window::flushPendingRedraw()
+{
+    if (hasPendingRedraw()) redraw();
 }
 
 void Neu_Window::setMultiStageDoubleBuffering(bool enabled)
@@ -6069,57 +5598,16 @@ void Neu_Window::setMultiStageDoubleBuffering(bool enabled)
 
 void Neu_Window::add(std::shared_ptr<Neu_Control> control)
 {
-    if (control && control != neutrinoMenu_) {
+    if (control) {
         control->setParent(this);
         controls_.push_back(control);
+        requestRedraw();
     }
 }
 
 Neu_Control* Neu_Window::hitTest(int x, int y)
 {
-    auto hitOne = [&](auto&& self, const std::shared_ptr<Neu_Control>& control, int px, int py) -> Neu_Control* {
-        if (!control || !control->visible() || !control->enabled()) {
-            return nullptr;
-        }
-        if (!control->contains(px, py)) {
-            return nullptr;
-        }
-
-        if (auto scroll = dynamic_cast<Neu_ScrollWindow*>(control.get())) {
-            const auto sr = scroll->bounds();
-            const int childX = px - (sr.x + 4) + scroll->scrollX();
-            const int childY = py - (sr.y + 4) + scroll->scrollY();
-            const auto& children = scroll->children();
-            for (auto child = children.rbegin(); child != children.rend(); ++child) {
-                Neu_Control* hit = self(self, *child, childX, childY);
-                if (hit) {
-                    return hit;
-                }
-            }
-            return scroll;
-        }
-
-        if (auto placement = dynamic_cast<Neu_Placement*>(control.get())) {
-            const auto& children = placement->children();
-            for (auto child = children.rbegin(); child != children.rend(); ++child) {
-                Neu_Control* hit = self(self, *child, px, py);
-                if (hit) {
-                    return hit;
-                }
-            }
-        }
-
-        return control.get();
-    };
-
-    if (neutrinoMenuOpen()) return hitOne(hitOne, neutrinoMenu_, x, y);
-    for (auto it = controls_.rbegin(); it != controls_.rend(); ++it) {
-        Neu_Control* hit = hitOne(hitOne, *it, x, y);
-        if (hit) {
-            return hit;
-        }
-    }
-    return nullptr;
+    return controlAt(controls_,x,y);
 }
 
 
@@ -6128,146 +5616,92 @@ void Neu_Window::setFocusedControl(Neu_Control* control)
     if (focusedControl_ == control) {
         return;
     }
-    if (focusedControl_) {
-        focusedControl_->setFocused(false);
-    }
+
+    Neu_Control* previous = focusedControl_;
     focusedControl_ = control;
-    if (focusedControl_) {
-        focusedControl_->setFocused(true);
+    if (previous) previous->setFocused(false);
+    if (control) control->setFocused(true);
+
+    // Focus callbacks describe control focus, not pointer hover. Publish state
+    // before callbacks and honor a reentrant focus change or window close.
+    if (previous) {
+        const auto callbacks = previous->callbacks();
+        if (callbacks.onBlur) callbacks.onBlur(previous, callbacks.userData);
+    }
+    if (control && focusedControl_ == control && window_ && !closing_) {
+        const auto callbacks = control->callbacks();
+        if (callbacks.onFocus) callbacks.onFocus(control, callbacks.userData);
     }
 }
 
 void Neu_Window::handleXEvent(XEvent& ev)
 {
-    if (themeCyclingShortcutsEnabled_ && (ev.message == WM_KEYDOWN || ev.message == WM_SYSKEYDOWN) &&
-        (ev.wParam == VK_LEFT || ev.wParam == VK_RIGHT) &&
-        (GetKeyState(VK_CONTROL) & 0x8000) && (GetKeyState(VK_MENU) & 0x8000)) {
-        // Holding a key does not race through the catalog; one cycle per press.
-        if (!(ev.lParam & (static_cast<LPARAM>(1) << 30))) cycleTheme(ev.wParam == VK_RIGHT ? 1 : -1);
+    if(!window_ || closing_)return;
+    if(ev.message==WM_CLOSE){if(onClose_)onClose_(this,closeUserData_);close();return;}
+    if(ev.message==WM_DESTROY){
+        closing_=true;cancelCapture(this,captureControl_);setFocusedControl(nullptr);
+        if(inputStatesAlive)inputStates.entries.erase(this);
+        hoveredControl_=nullptr;releaseBuffers();
+        if(gc_)ReleaseDC(window_,gc_);
+        gc_=nullptr;window_=nullptr;dirty_=mapped_=false;app_.unregisterWindow(this);return;
+    }
+    if(ev.message==WM_CANCELMODE || ev.message==WM_CAPTURECHANGED || ev.message==WM_KILLFOCUS || (ev.message==WM_SHOWWINDOW && !ev.wParam)){
+        cancelCapture(this,captureControl_);
+        if(ev.message==WM_KILLFOCUS || ev.message==WM_SHOWWINDOW)setFocusedControl(nullptr);
         return;
     }
-
-    if (ev.message == WM_CLOSE) {
-        if (onClose_) {
-            onClose_(this, closeUserData_);
-        }
-        close();
-        return;
+    if(ev.message==WM_SIZE){
+        if(ev.wParam==SIZE_MINIMIZED){cancelCapture(this,captureControl_);return;}
+        const int width=std::max(1,int(LOWORD(ev.lParam))),height=std::max(1,int(HIWORD(ev.lParam)));
+        if(width_!=width || height_!=height){width_=width;height_=height;requestRedraw();}return;
     }
-
-    if (ev.message == WM_SIZE) {
-        width_ = std::max(1, static_cast<int>(LOWORD(ev.lParam)));
-        height_ = std::max(1, static_cast<int>(HIWORD(ev.lParam)));
-        releaseBuffers();
-        requestRedraw();
-        return;
+    if(ev.message==WM_TIMER){if(hoveredControl_)requestRedraw();else KillTimer(window_,1);return;}
+    if(ev.message==WM_MOUSEMOVE){
+        TRACKMOUSEEVENT tme{sizeof(TRACKMOUSEEVENT),TME_LEAVE,window_,0};TrackMouseEvent(&tme);
+        Neu_Control* target=captureControl_?captureControl_:hitTest(ev.x,ev.y);
+        if(auto* combo=dynamic_cast<Neu_ComboBox*>(focusedControl_))if(combo->isDropDownOpen())target=combo;
+        if(!captureControl_ && target!=hoveredControl_){
+            if(hoveredControl_){XEvent leave=ev;leave.message=WM_MOUSELEAVE;hoveredControl_->handleXEvent(leave);}
+            hoveredControl_=target;
+        }
+        dispatchPointer(controls_,target,ev);
+        if(window_){if(target)SetTimer(window_,1,5000,nullptr);else KillTimer(window_,1);}return;
     }
-
-    if (ev.message == WM_TIMER) {
-        if (hoveredControl_) {
-            requestRedraw();
-        } else if (window_) {
-            KillTimer(window_, 1);
-        }
-        return;
+    if(ev.message==WM_MOUSELEAVE){
+        if(hoveredControl_){hoveredControl_->handleXEvent(ev);hoveredControl_=nullptr;}
+        if(window_)KillTimer(window_,1);return;
     }
-
-    if (handleNeutrinoMenuEvent(ev)) return;
-
-    if (ev.message == WM_MOUSEMOVE) {
-        TRACKMOUSEEVENT tme{};
-        tme.cbSize = sizeof(tme);
-        tme.dwFlags = TME_LEAVE;
-        tme.hwndTrack = window_;
-        TrackMouseEvent(&tme);
-
-        Neu_Control* hoverTarget = hitTest(ev.x, ev.y);
-        Neu_Control* target = captureControl_ ? captureControl_ : hoverTarget;
-        if (auto combo = dynamic_cast<Neu_ComboBox*>(focusedControl_)) {
-            if (combo->isDropDownOpen()) {
-                target = combo;
-            }
-        }
-        if (hoverTarget != hoveredControl_) {
-            if (hoveredControl_) {
-                XEvent leave = ev;
-                leave.message = WM_MOUSELEAVE;
-                hoveredControl_->handleXEvent(leave);
-            }
-            hoveredControl_ = hoverTarget;
-        }
-        if (target) {
-            target->handleXEvent(ev);
-            SetTimer(window_, 1, 5000, nullptr);
-        } else {
-            KillTimer(window_, 1);
-        }
-        return;
-    }
-
-    if (ev.message == WM_MOUSELEAVE) {
-        if (hoveredControl_) {
-            hoveredControl_->handleXEvent(ev);
-            hoveredControl_ = nullptr;
-        }
-        KillTimer(window_, 1);
-        return;
-    }
-
-    if (ev.message == WM_LBUTTONDOWN) {
+    if(ev.message==WM_LBUTTONDOWN){
+        if(inputStatesAlive)inputStates.entries[this].cancelledRelease=false;
         SetFocus(window_);
-        if (auto combo = dynamic_cast<Neu_ComboBox*>(focusedControl_)) {
-            if (combo->isDropDownOpen()) {
-                combo->handleXEvent(ev);
-                if (combo->isDropDownOpen()) {
-                    captureControl_ = combo;
-                    SetCapture(window_);
-                }
-                return;
-            }
+        if(auto* combo=dynamic_cast<Neu_ComboBox*>(focusedControl_))if(combo->isDropDownOpen()){
+            dispatchPointer(controls_,combo,ev);
+            if(window_ && combo->isDropDownOpen()){captureControl_=combo;SetCapture(window_);}return;
         }
-        SetCapture(window_);
-        Neu_Control* target = hitTest(ev.x, ev.y);
-        setFocusedControl(target);
-        captureControl_ = target;
-        if (target) {
-            target->handleXEvent(ev);
+        auto* target=hitTest(ev.x,ev.y);setFocusedControl(target);
+        if(!window_ || closing_)return;
+        if(target && !focusEligible(controls_,target)){
+            if(inputStatesAlive)inputStates.entries[this].cancelledRelease=true;cancelTree(target);return;
         }
-        return;
+        captureControl_=target;if(target)SetCapture(window_);dispatchPointer(controls_,target,ev);return;
     }
-
-    if (ev.message == WM_LBUTTONUP) {
-        Neu_Control* target = captureControl_ ? captureControl_ : hitTest(ev.x, ev.y);
-        captureControl_ = nullptr;
-        ReleaseCapture();
-        if (target) {
-            target->handleXEvent(ev);
+    if(ev.message==WM_LBUTTONUP){
+        if(inputStatesAlive && inputStates.entries[this].cancelledRelease){inputStates.entries[this].cancelledRelease=false;return;}
+        auto* target=captureControl_?captureControl_:hitTest(ev.x,ev.y);
+        if(captureControl_){PointerLocation point{ev.x,ev.y};
+            if(!locateTarget(controls_,target,point) || !point.inViewports){cancelCapture(this,captureControl_);return;}
         }
-        return;
+        captureControl_=nullptr;
+        if(GetCapture()==window_)ReleaseCapture();
+        dispatchPointer(controls_,target,ev);return;
     }
-
-    if (ev.message == WM_MOUSEWHEEL || ev.message == WM_MOUSEHWHEEL) {
-        if (auto combo = dynamic_cast<Neu_ComboBox*>(focusedControl_)) {
-            if (combo->isDropDownOpen()) {
-                combo->handleXEvent(ev);
-                return;
-            }
-        }
-        Neu_Control* target = hitTest(ev.x, ev.y);
-        if (!target) {
-            target = focusedControl_;
-        }
-        if (target) {
-            target->handleXEvent(ev);
-        }
-        return;
+    if(ev.message==WM_MOUSEWHEEL || ev.message==WM_MOUSEHWHEEL){
+        if(auto* combo=dynamic_cast<Neu_ComboBox*>(focusedControl_))if(combo->isDropDownOpen()){dispatchPointer(controls_,combo,ev);return;}
+        auto* target=controlAt(controls_,ev.x,ev.y,true);if(!target)target=focusedControl_;
+        dispatchPointer(controls_,target,ev);return;
     }
-
-    if (ev.message == WM_KEYDOWN || ev.message == WM_CHAR) {
-        if (focusedControl_ && focusedControl_->visible() && focusedControl_->enabled()) {
-            focusedControl_->handleXEvent(ev);
-        }
-        return;
+    if(ev.message==WM_KEYDOWN || ev.message==WM_CHAR){
+        if(focusedControl_ && focusEligible(controls_,focusedControl_))focusedControl_->handleXEvent(ev);
     }
 }
 

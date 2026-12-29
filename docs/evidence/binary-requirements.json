@@ -1,0 +1,14 @@
+{
+  "linux_gui": {
+    "machine": "Linux x86_64",
+    "minimum_imported_glibc_version": "2.38"
+  },
+  "native_cmotive": {
+    "machine": "Linux x86_64",
+    "minimum_imported_glibc_version": "2.38"
+  },
+  "interpreter": {
+    "machine": "Linux x86_64",
+    "minimum_imported_glibc_version": "2.38"
+  }
+}

@@ -1,0 +1,9 @@
+-- The CXX compiler identification is Clang 23.1.8
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/scratch/11de5e294d1e/windows-rc23-toolchain/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin/aarch64-w64-mingw32-clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/11de5e294d1e/windows-rc23-shipped-config

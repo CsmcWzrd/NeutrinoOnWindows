@@ -1,0 +1,17 @@
+NativeInclude "neutrino_c.h";
+Package NeutrinoRC13;
+I32 main() {
+ s : I64 = neutrino_open();
+ w : I64 = neutrino_window(s,500,400,"native nested scroll");
+ outer : I64 = neutrino_control(s,w,16,20,20,400,300,"");
+ inner : I64 = neutrino_control(s,outer,16,10,10,280,180,"");
+ b : I64 = neutrino_control(s,inner,2,20,20,120,30,"nested");
+ If (s <= 0 || w <= 0 || outer <= 0 || inner <= 0 || b <= 0) { Return 1; }
+ If (neutrino_set_content_size(s,outer,900,800) != 0) { Return 2; }
+ If (neutrino_set_scroll(s,outer,5,6) != 0) { Return 3; }
+ If (neutrino_scroll_x(s,outer) != 5 || neutrino_scroll_y(s,outer) != 6) { Return 4; }
+ If (neutrino_control(s,b,2,10,10,40,20,"bad parent") >= 0) { Return 5; }
+ If (neutrino_set_enabled(s,inner,0) != 0 || neutrino_is_enabled(s,inner) != 0) { Return 6; }
+ neutrino_close(s);
+ Return 0;
+}

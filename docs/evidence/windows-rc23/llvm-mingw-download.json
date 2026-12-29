@@ -1,0 +1,8 @@
+{
+  "name": "llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz",
+  "tag": "20261215",
+  "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz",
+  "bytes": 84086044,
+  "sha256": "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be",
+  "publisher_digest": "sha256:7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be"
+}

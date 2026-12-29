@@ -1,0 +1,33 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found X11: /workspace/scratch/11de5e294d1e/.deps/root/usr/include
+-- Looking for XOpenDisplay in /workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu/libX11.so
+-- Looking for XOpenDisplay in /workspace/scratch/11de5e294d1e/.deps/root/usr/lib/x86_64-linux-gnu/libX11.so - found
+-- Looking for gethostbyname
+-- Looking for gethostbyname - found
+-- Looking for connect
+-- Looking for connect - found
+-- Looking for remove
+-- Looking for remove - found
+-- Looking for shmat
+-- Looking for shmat - found
+-- Found PkgConfig: /workspace/scratch/11de5e294d1e/.deps/root/usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'xft'
+--   Found xft, version 2.3.6
+-- Configuring done (1.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/11de5e294d1e/validation/consumer-linux
+[ 50%] Building CXX object CMakeFiles/consumer.dir/main.cpp.o
+[100%] Linking CXX executable consumer
+[100%] Built target consumer
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/11de5e294d1e/validation/consumer-linux
+[100%] Built target consumer

@@ -1,0 +1,2 @@
+// Native compiler uses the separately built C-compatible Neutrino bridge.
+NativeInclude "neutrino_c.h";

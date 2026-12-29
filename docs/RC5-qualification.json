@@ -1,0 +1,53 @@
+{
+  "release": "0.3.1-rc5",
+  "date": "2026-12-28",
+  "production_ready": false,
+  "scope": "Independent Windows font reuse candidate; portable production cache policy tested on native Linux x86_64; Windows artifacts cross-built only. Linux GUI/private interpreter/native compiler archives remain unchanged.",
+  "implementation": {
+    "font_cache_resident_capacity_per_thread": 64,
+    "borrowed_fonts_pinned_until_selection_restored": true,
+    "temporary_font_paths_converted": 7,
+    "ui_fallback_font_ownership": "unchanged",
+    "cache_cleanup": "application destruction and thread-local destruction",
+    "normal_h1_h7_font_requests": "preserved",
+    "public_cpp_api_and_assets": "byte-identical"
+  },
+  "passed": {
+    "native_linux_policy_release_cases": 1,
+    "native_linux_policy_asan_ubsan_cases": 1,
+    "repeated_policy_hits": 10000,
+    "policy_churn_keys": 10000,
+    "policy_style_keys": 256,
+    "fake_resources_created": 10005,
+    "fake_resources_destroyed": 10005,
+    "cross_built_windows_demo_count": 30,
+    "cross_built_windows_qa_targets": 4,
+    "cross_built_cmotive_demo": true,
+    "cross_built_installed_consumer": true,
+    "vs2022_project_xml_and_path_checks": 32
+  },
+  "qualification_limits": [
+    "Portable policy results use fake resources and do not establish native GDI correctness, rendering, leaks or Windows performance.",
+    "Windows GDI font pinning/restoration and renderer regression executables are built but NOT executed.",
+    "MinGW-w64 x64 cross-builds do not qualify MSVC, Win32/x86, ARM64 or native Windows execution.",
+    "ASan/UBSan used detect_leaks=0; no LSan leak-check pass. Balanced fake-resource counts are not GDI leak evidence.",
+    "Other GDI brush/pen reuse, physical input, IME/clipboard, strict race/long-duration, manual visual/DPI/accessibility, reproducibility and signing gates remain open.",
+    "No new Linux GUI/EXZ runtime qualification is claimed; their RC4 fingerprints and saved artifacts remain exact.",
+    "CMotive remains partial: Windows 7 operations/6 constructors; Linux RC4 24/15. The native compiler lowers through C and the private interpreter lacks full provider parity."
+  ],
+  "windows_native_tests": {
+    "status": "cross-built, not run",
+    "programs": [
+      "neutrino_regression.exe",
+      "neutrino_binding_regression.exe",
+      "neutrino_font_regression.exe",
+      "neutrino_resource_policy.exe"
+    ],
+    "new_gdi_test_scope": "selection restoration, pin through eviction/clear/exception, warmed paint handle plateau; requires an actual matching Windows host"
+  },
+  "host": {
+    "executed": "Linux x86_64",
+    "cross_target": "Windows x64 MinGW-w64"
+  },
+  "tested_code_fingerprint": "eb847804fd213bfd098ff08c15c0885e8a5f7182f538bc08f3c5bfeb021ee1b6"
+}

@@ -1,0 +1,47 @@
+#####CMotive
+Package Neutrino;
+Void* Neu_Open () { Return cmotive_sys_neutrino_open(); }
+Void Neu_Close session : Void* () { cmotive_sys_neutrino_close(session); }
+I64 Neu_Window session : Void* width : I32 height : I32 title : Char* () {
+    Return cmotive_sys_neutrino_window(session,width,height,title);
+}
+I64 Neu_Control session : Void* window : I64 kind : I32 x : I32 y : I32 width : I32 height : I32 text : Char* () {
+    Return cmotive_sys_neutrino_control(session,window,kind,x,y,width,height,text);
+}
+I32 Neu_Show session : Void* window : I64 () { Return cmotive_sys_neutrino_show(session,window); }
+I32 Neu_Run session : Void* () { Return cmotive_sys_neutrino_run(session); }
+I32 Neu_SetText session : Void* control : I64 text : Char* () {
+    Return cmotive_sys_neutrino_set_text(session,control,text);
+}
+
+I64 Neu_SetVisible session : Void* control : I64 value : I32 () { Return cmotive_sys_neutrino_set_visible(session,control,value); }
+I64 Neu_SetEnabled session : Void* control : I64 value : I32 () { Return cmotive_sys_neutrino_set_enabled(session,control,value); }
+I64 Neu_SetLayout session : Void* control : I64 x : I32 y : I32 width : I32 height : I32 () { Return cmotive_sys_neutrino_set_layout(session,control,x,y,width,height); }
+I64 Neu_SetChecked session : Void* control : I64 value : I32 () { Return cmotive_sys_neutrino_set_checked(session,control,value); }
+I64 Neu_SetValue session : Void* control : I64 value : I32 () { Return cmotive_sys_neutrino_set_value(session,control,value); }
+Char* Neu_GetText session : Void* control : I64 () { Return cmotive_sys_neutrino_get_text(session,control); }
+I64 Neu_Pump session : Void* () { Return cmotive_sys_neutrino_pump(session); }
+I64 Neu_PollEvent session : Void* () { Return cmotive_sys_neutrino_poll_event(session); }
+I64 Neu_EventControl session : Void* () { Return cmotive_sys_neutrino_event_control(session); }
+I64 Neu_EventArg1 session : Void* () { Return cmotive_sys_neutrino_event_arg1(session); }
+I64 Neu_EventArg2 session : Void* () { Return cmotive_sys_neutrino_event_arg2(session); }
+I64 Neu_EventDropped session : Void* () { Return cmotive_sys_neutrino_event_dropped(session); }
+
+I64 Neu_AppendItem session : Void* control : I64 value : Char* () { Return cmotive_sys_neutrino_append_item(session,control,value); }
+Char* Neu_GetItem session : Void* control : I64 index : I32 () { Return cmotive_sys_neutrino_get_item(session,control,index); }
+I64 Neu_SelectedIndex session : Void* control : I64 () { Return cmotive_sys_neutrino_selected_index(session,control); }
+I64 Neu_SetContentSize session : Void* control : I64 width : I32 height : I32 () { Return cmotive_sys_neutrino_set_content_size(session,control,width,height); }
+I64 Neu_SetScroll session : Void* control : I64 x : I32 y : I32 () { Return cmotive_sys_neutrino_set_scroll(session,control,x,y); }
+
+I64 Neu_GetValue session : Void* control : I64 () { Return cmotive_sys_neutrino_get_value(session,control); }
+I64 Neu_GetChecked session : Void* control : I64 () { Return cmotive_sys_neutrino_get_checked(session,control); }
+I64 Neu_IsVisible session : Void* control : I64 () { Return cmotive_sys_neutrino_is_visible(session,control); }
+I64 Neu_IsEnabled session : Void* control : I64 () { Return cmotive_sys_neutrino_is_enabled(session,control); }
+I64 Neu_ItemCount session : Void* control : I64 () { Return cmotive_sys_neutrino_item_count(session,control); }
+I64 Neu_ScrollX session : Void* control : I64 () { Return cmotive_sys_neutrino_scroll_x(session,control); }
+I64 Neu_ScrollY session : Void* control : I64 () { Return cmotive_sys_neutrino_scroll_y(session,control); }
+I64 Neu_SetRange session : Void* control : I64 minimum : I32 maximum : I32 () { Return cmotive_sys_neutrino_set_range(session,control,minimum,maximum); }
+I64 Neu_SetVertical session : Void* control : I64 vertical : I32 () { Return cmotive_sys_neutrino_set_vertical(session,control,vertical); }
+I64 Neu_SetMultiSelect session : Void* control : I64 multiple : I32 () { Return cmotive_sys_neutrino_set_multi_select(session,control,multiple); }
+I64 Neu_SelectedCount session : Void* control : I64 () { Return cmotive_sys_neutrino_selected_count(session,control); }
+#####CMotive-End

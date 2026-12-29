@@ -1,0 +1,491 @@
+{
+  "smoke": [
+    {
+      "name": "neutrino_demo",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 506
+    },
+    {
+      "name": "neutrino_test_01_buttons_icons",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_02_text_inputs",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 502
+    },
+    {
+      "name": "neutrino_test_03_lists_combo_autoscroll",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 755
+    },
+    {
+      "name": "neutrino_test_04_listview_typed_data",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_05_treeview_collapse",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 519
+    },
+    {
+      "name": "neutrino_test_06_placement_layout_scaling",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 751
+    },
+    {
+      "name": "neutrino_test_07_popup_menu_categories",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "neutrino_test_08_richtext_code",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_09_readonly_richtext_icons",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 751
+    },
+    {
+      "name": "neutrino_test_10_images_progress_labels",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 508
+    },
+    {
+      "name": "neutrino_test_11_rendering_buffering",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "neutrino_test_12_scroll_windows_heavy_data",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 753
+    },
+    {
+      "name": "neutrino_test_13_swing_swt_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_14_label_offsets_themes",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "neutrino_test_15_selection_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 510
+    },
+    {
+      "name": "neutrino_test_16_value_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "neutrino_test_17_tabs_toolbar_splitter",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 1009
+    },
+    {
+      "name": "neutrino_test_18_stage2_scroll_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 1503
+    },
+    {
+      "name": "neutrino_test_19_material_beauty",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        1,
+        0
+      ],
+      "startup_and_settle_ms": 753
+    },
+    {
+      "name": "neutrino_test_20_full_richtext_control",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_21_full_richtext_code_control",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 1002
+    },
+    {
+      "name": "neutrino_test_22_cards",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_all_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 763
+    },
+    {
+      "name": "neutrino_test_heavy_data",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_smooth_graphics",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 502
+    },
+    {
+      "name": "neutrino_test_treeview_collapse",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "neutrino_test_typed_views",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 752
+    },
+    {
+      "name": "neutrino_test_windows",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "cmotive-native",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 501
+    },
+    {
+      "name": "cmotive-interpreted",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": null,
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 506
+    },
+    {
+      "name": "before-neutrino_test_all_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "4b7c9121a19f06e2a627411746b9bb59e007e7c1e3f2484e2cebfeaaa5bd583c"
+      },
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 769
+    },
+    {
+      "name": "after-neutrino_test_all_controls",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "4b7c9121a19f06e2a627411746b9bb59e007e7c1e3f2484e2cebfeaaa5bd583c"
+      },
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 793
+    },
+    {
+      "name": "before-neutrino_test_22_cards",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1100,
+        "height": 760,
+        "sha256": "1213590ace9c35ca9dff3c45bf932db03f4cb85d27181bbea31c6e4878feffe7"
+      },
+      "settled_idle_samples": [
+        2,
+        0
+      ],
+      "startup_and_settle_ms": 511
+    },
+    {
+      "name": "after-neutrino_test_22_cards",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1100,
+        "height": 760,
+        "sha256": "1213590ace9c35ca9dff3c45bf932db03f4cb85d27181bbea31c6e4878feffe7"
+      },
+      "settled_idle_samples": [
+        1,
+        0
+      ],
+      "startup_and_settle_ms": 515
+    },
+    {
+      "name": "before-neutrino_test_20_full_richtext_control",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "271fed983e176a65d590d4471b6aa0c6dba48ea455c3f67f839d8cd2ba52ac81"
+      },
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 770
+    },
+    {
+      "name": "after-neutrino_test_20_full_richtext_control",
+      "exit_code": 0,
+      "idle_cpu_ticks_250ms": 0,
+      "pixels": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "271fed983e176a65d590d4471b6aa0c6dba48ea455c3f67f839d8cd2ba52ac81"
+      },
+      "settled_idle_samples": [
+        0,
+        0
+      ],
+      "startup_and_settle_ms": 761
+    }
+  ],
+  "pixel_comparisons": [
+    {
+      "demo": "neutrino_test_all_controls",
+      "before": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "4b7c9121a19f06e2a627411746b9bb59e007e7c1e3f2484e2cebfeaaa5bd583c"
+      },
+      "after": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "4b7c9121a19f06e2a627411746b9bb59e007e7c1e3f2484e2cebfeaaa5bd583c"
+      },
+      "identical": true
+    },
+    {
+      "demo": "neutrino_test_22_cards",
+      "before": {
+        "width": 1100,
+        "height": 760,
+        "sha256": "1213590ace9c35ca9dff3c45bf932db03f4cb85d27181bbea31c6e4878feffe7"
+      },
+      "after": {
+        "width": 1100,
+        "height": 760,
+        "sha256": "1213590ace9c35ca9dff3c45bf932db03f4cb85d27181bbea31c6e4878feffe7"
+      },
+      "identical": true
+    },
+    {
+      "demo": "neutrino_test_20_full_richtext_control",
+      "before": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "271fed983e176a65d590d4471b6aa0c6dba48ea455c3f67f839d8cd2ba52ac81"
+      },
+      "after": {
+        "width": 1120,
+        "height": 760,
+        "sha256": "271fed983e176a65d590d4471b6aa0c6dba48ea455c3f67f839d8cd2ba52ac81"
+      },
+      "identical": true
+    }
+  ],
+  "xft_benchmark_ms": {
+    "baseline": [
+      2163.27,
+      2270.738,
+      2383.424
+    ],
+    "fixed": [
+      34.188,
+      29.737,
+      28.805
+    ]
+  }
+}

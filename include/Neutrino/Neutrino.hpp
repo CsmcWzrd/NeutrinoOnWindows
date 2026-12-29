@@ -171,8 +171,6 @@ struct Neu_Theme {
     int shadowOffsetY{4};
     std::string fontName{"DejaVu Sans:size=10:antialias=true:hinting=true:hintstyle=hintfull:rgba=rgb:lcdfilter=lcddefault"};
     Neu_FontFamily fontFamily{Neu_FontFamily::Sans};
-    // Built-in identity is retained even when two themes share a palette.
-    std::string name{"MaterialDark"};
     void setFontFamily(Neu_FontFamily family) { fontFamily = family; fontName = Neu_FontFamilyName(family); }
     void setFontFamily(Neu_FontFamily family, const std::string& concreteFontName) { fontFamily = family; fontName = concreteFontName.empty() ? Neu_FontFamilyName(family) : concreteFontName; }
     void setAllCorners(Neu_CornerStyle style) { topLeftCorner = style; topRightCorner = style; bottomLeftCorner = style; bottomRightCorner = style; }
@@ -208,12 +206,6 @@ struct Neu_Theme {
     static Neu_Theme Candy();
     static Neu_Theme TerminalGreen();
     static Neu_Theme CorporateBlue();
-    static Neu_Theme SupernovaRed1();
-    static Neu_Theme SupernovaRed2();
-    static Neu_Theme SupernovaRed3();
-    static Neu_Theme OffWhite1();
-    static Neu_Theme OffWhite2();
-    static Neu_Theme OffWhite3();
     static std::vector<std::string> BuiltInThemeNames();
     static Neu_Theme BuiltInThemeByName(const std::string& name);
 };
@@ -280,9 +272,6 @@ public:
     void unregisterWindow(Neu_Window* win);
     size_t windowCount() const { return windows_.size(); }
     bool hasWindows() const { return !windows_.empty(); }
-    // The first registered window is the main window; closing it does not
-    // promote an existing secondary window.
-    Neu_Window* mainWindow() const { return mainWindow_; }
     static Neu_Application* current();
     bool xrenderAvailable() const { return xrenderAvailable_; }
     Neu_Backend backend() const { return backend_; }
@@ -299,7 +288,6 @@ private:
     bool waylandAvailable_{false};
     bool running_{false};
     std::vector<Neu_Window*> windows_;
-    Neu_Window* mainWindow_{nullptr};
     static Neu_Application* current_;
 };
 
@@ -310,7 +298,7 @@ public:
     virtual void draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme);
     virtual void handleXEvent(XEvent& ev);
     virtual const char* className() const { return "Neu_Control"; }
-    void setLayout(const Neu_Layout& layout) { layout_ = layout; }
+    void setLayout(const Neu_Layout& layout) { layout_ = layout; requestRedraw(); }
     Neu_Layout layout() const { return layout_; }
     Neu_Rect bounds() const { return layout_.resolved(); }
     bool contains(int x, int y) const;
@@ -344,15 +332,15 @@ public:
     bool hovered() const { return hover_; }
     void setFocused(bool focused) { if (focused_ != focused) { focused_ = focused; requestRedraw(); } }
     bool focused() const { return focused_; }
-    void setIconBmp(const std::string& path) { icon_.load(path); iconPath_ = path; }
+    void setIconBmp(const std::string& path) { icon_.load(path); iconPath_ = path; requestRedraw(); }
     const Neu_IconBmp& icon() const { return icon_; }
     void setCallbacks(const Neu_Callbacks& callbacks) { callbacks_ = callbacks; }
     Neu_Callbacks& callbacks() { return callbacks_; }
     virtual void setParent(Neu_Window* parent) { parent_ = parent; }
     Neu_Window* parent() const { return parent_; }
-    void setVisible(bool visible) { visible_ = visible; }
+    void setVisible(bool visible) { if (visible_ != visible) { visible_ = visible; requestRedraw(); } }
     bool visible() const { return visible_; }
-    void setEnabled(bool enabled) { enabled_ = enabled; }
+    void setEnabled(bool enabled) { if (enabled_ != enabled) { enabled_ = enabled; requestRedraw(); } }
     bool enabled() const { return enabled_; }
     void requestRedraw();
     virtual void drawShadow(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme);
@@ -584,23 +572,15 @@ class Neu_PopWindowMenu : public Neu_Placement {
 public:
     using Neu_Placement::Neu_Placement;
     const char* className() const override { return "Neu_PopWindowMenu"; }
-    void setCategories(const std::vector<std::string>& categories) { categories_ = categories; selectedCategory_ = 0; hoveredCategory_ = highlightedItem_ = -1; requestRedraw(); }
-    void setItems(const std::string& category, const std::vector<std::string>& items) { items_[category] = items; highlightedItem_ = -1; requestRedraw(); }
-    // Zero fills the available height before continuing in the next column.
-    // A positive value limits rows per column (still capped to the available height).
-    void setSubmenuRowsPerColumn(int rows) { submenuRowsPerColumn_ = std::max(0, rows); highlightedItem_ = -1; requestRedraw(); }
-    int selectedCategoryIndex() const { return categories_.empty() ? -1 : selectedCategory_; }
-    int highlightedCategoryIndex() const { return hoveredCategory_; }
-    int highlightedItemIndex() const { return highlightedItem_; }
-    Neu_Rect submenuItemBounds(size_t index) const;
-    std::vector<Neu_Rect> submenuColumnDividers() const;
+    void setCategories(const std::vector<std::string>& categories) { categories_ = categories; requestRedraw(); }
+    void setItems(const std::string& category, const std::vector<std::string>& items) { items_[category] = items; requestRedraw(); }
 
     // Popup visibility helpers. The menu remains visible by default for
     // backwards compatibility with existing demos; applications can hide it
     // after construction and open it explicitly through show()/showAt().
     void show() { if (!visible_) { visible_ = true; requestRedraw(); } }
     void showAt(int x, int y) { layout_.left = x; layout_.top = y; show(); }
-    void hide() { hoveredCategory_ = highlightedItem_ = -1; if (visible_) { visible_ = false; requestRedraw(); } }
+    void hide() { if (visible_) { visible_ = false; requestRedraw(); } }
     void toggle() { if (visible_) { hide(); } else { show(); } }
     bool isVisible() const { return visible_; }
 
@@ -610,11 +590,6 @@ private:
     std::vector<std::string> categories_;
     std::map<std::string, std::vector<std::string>> items_;
     int selectedCategory_{0};
-    int hoveredCategory_{-1};
-    int highlightedItem_{-1};
-    int submenuRowsPerColumn_{0};
-    int submenuRowCount() const;
-    size_t submenuItemCount() const;
 };
 
 using Neu_PopupWindowMenu = Neu_PopWindowMenu;
@@ -710,8 +685,6 @@ public:
     const char* className() const override { return "Neu_ProgressSquare"; }
     void setProgress(float progress);
     float progress() const { return progress_; }
-    // Uses the button's themed outline. The 10px perimeter line is separated
-    // from the border's inside edge by 6px, including chamfered edges.
     void draw(Display* d, Drawable drawable, GC gc, const Neu_Theme& theme) override;
 private:
     float progress_{0.0f};
@@ -1020,27 +993,6 @@ public:
     void setOnClose(Neu_WindowCallback cb, void* user_data) { onClose_ = cb; closeUserData_ = user_data; }
     int width() const { return width_; }
     int height() const { return height_; }
-    // Attach after create(), only on app.mainWindow(). Do not also add() this
-    // menu as a normal control. nullptr removes the bar and overlay.
-    bool setNeutrinoMenu(std::shared_ptr<Neu_PopWindowMenu> menu);
-    void openNeutrinoMenu();
-    void closeNeutrinoMenu();
-    bool neutrinoMenuOpen() const { return neutrinoMenu_ && neutrinoMenu_->isVisible(); }
-    bool wideBarVisible() const { return neutrinoMenu_ && !neutrinoMenuOpen(); }
-    // Legacy compatibility method: reference heights no longer affect sizing.
-    void setWideBarReferenceHeight(int height);
-    // Exactly three times the menu font's pixel height. Content is not reflowed.
-    int wideBarHeight() const;
-    Neu_Rect neutrinoMenuCloseBounds() const;
-    // false (default): 16-pixel red circle; true: themed "Close Menu" button.
-    void setNeutrinoMenuUseNormalCloseButton(bool enabled);
-    bool neutrinoMenuUsesNormalCloseButton() const { return menuUseNormalCloseButton_; }
-    // Built in for every window: Ctrl+Alt+Right/Left cycles forward/backward.
-    void cycleTheme(int direction = 1);
-    const std::string& themeName() const { return theme_.name; }
-    void setThemeCyclingShortcutsEnabled(bool enabled) { themeCyclingShortcutsEnabled_ = enabled; }
-    bool themeCyclingShortcutsEnabled() const { return themeCyclingShortcutsEnabled_; }
-    void setOnThemeChanged(Neu_WindowCallback callback, void* userData) { onThemeChanged_ = callback; themeUserData_ = userData; }
 private:
     Neu_Application& app_;
     Display* display_{nullptr};
@@ -1051,9 +1003,6 @@ private:
     int height_{0};
     std::string title_;
     Neu_Theme theme_;
-    bool themeCyclingShortcutsEnabled_{true};
-    Neu_WindowCallback onThemeChanged_{nullptr};
-    void* themeUserData_{nullptr};
     std::vector<std::shared_ptr<Neu_Control>> controls_;
     Neu_WindowCallback onClose_{nullptr};
     void* closeUserData_{nullptr};
@@ -1076,17 +1025,6 @@ private:
     void drawScene(Drawable target);
     Neu_Control* hitTest(int x, int y);
     void setFocusedControl(Neu_Control* control);
-    std::shared_ptr<Neu_PopWindowMenu> neutrinoMenu_;
-    Neu_Control* menuPreviousFocus_{nullptr};
-    bool wideBarPressed_{false};
-    bool menuClosePressed_{false};
-    bool menuSessionActive_{false};
-    bool menuUseNormalCloseButton_{false};
-    Neu_Button menuCloseButton_{Neu_Layout{}};
-    void layoutNeutrinoMenu();
-    void drawNeutrinoMenu(Drawable target);
-    void finishNeutrinoMenuSession();
-    bool handleNeutrinoMenuEvent(XEvent& ev);
 };
 
 unsigned long Neu_Pixel(Display* d, const Neu_Color& color);

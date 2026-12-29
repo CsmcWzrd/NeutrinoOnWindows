@@ -1,0 +1,73 @@
+{
+  "release": "0.3.1-rc1",
+  "date": "2026-12-28",
+  "production_ready": false,
+  "iterations_completed": [
+    "bounded event dispatch and coalesced expose handling",
+    "X11 hidden-window and external-destroy lifecycle",
+    "per-display core/Xft cache ownership and bounded font reuse",
+    "Windows paint purity, buffer allocation and DC isolation",
+    "setter invalidation and Windows run/quit reuse",
+    "native CMotive bridge and two-architecture compiler/demo packages",
+    "managed CMotive host, EXZ library/demo and relocated runtime checks",
+    "build/export, sanitizer, image and performance qualification"
+  ],
+  "passed": {
+    "linux_demo_count": 29,
+    "gui_smoke_including_comparisons": 37,
+    "relocated_cmotive_demo_count": 2,
+    "identical_pixel_comparisons": 3,
+    "sanitizer_cases": 4,
+    "event_cycles": 8,
+    "motion_events": 16384,
+    "maximum_events_between_paints": 128,
+    "windows_cross_compiled_demos": 30,
+    "vs2022_projects_validated": 32,
+    "xft_paint_benchmark_speedup": 76.36,
+    "linux_build_routes": [
+      "GNU make",
+      "CMake",
+      "Autoconf/Automake, including distcheck"
+    ],
+    "installed_consumers": [
+      "Linux compile/link/run",
+      "Windows x64 cross-compile/link"
+    ]
+  },
+  "open_gates": [
+    "Native Windows/MSVC execution and manual rendering/input acceptance",
+    "Win32/x86, Windows ARM64 native builds and execution",
+    "macOS/XQuartz and other Unix native qualification",
+    "LeakSanitizer on a host that permits it; current host reports ptrace fatal error",
+    "Complete CMotive GUI control and callback API coverage: current bridge has 7 managed operations and 6 control constructors",
+    "Broader accessibility, DPI, keyboard/IME, popup/scroll, long-running and visual acceptance",
+    "Release reproducibility and distribution/signing checks",
+    "Upstream CMotive P2-129 remains a development runtime; packaged interpreter uses explicitly limited GUI/core profile without network/database providers"
+  ],
+  "binary_requirements": {
+    "linux_gui": {
+      "machine": "Linux x86_64",
+      "minimum_imported_glibc_version": "2.38"
+    },
+    "native_cmotive": {
+      "machine": "Linux x86_64",
+      "minimum_imported_glibc_version": "2.38"
+    },
+    "interpreter": {
+      "machine": "Linux x86_64",
+      "minimum_imported_glibc_version": "2.38"
+    }
+  },
+  "xft_benchmark": {
+    "baseline": [
+      2163.27,
+      2270.738,
+      2383.424
+    ],
+    "fixed": [
+      34.188,
+      29.737,
+      28.805
+    ]
+  }
+}
